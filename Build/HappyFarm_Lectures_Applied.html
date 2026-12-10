@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Farm – تطبيق المحاضرات في المشروع</title>
+<style>
+  :root{--bg:#fbf8f1;--card:#fff;--ink:#2b2118;--muted:#6b5d4f;--accent:#2e7d32;--accent2:#c66a12;--line:#e6dccb;--code:#1e1e1e;--codeink:#e8e8e8;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+  header{background:linear-gradient(135deg,#3f8f3a,#a5c94a);color:#fff;padding:40px 16px 30px;text-align:center}
+  header h1{margin:0;font-size:2.1em}
+  header p{margin:8px 0 0}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 22px 18px;margin:20px 0}
+  h2{color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:6px}
+  h3{color:var(--accent2);margin-bottom:4px}
+  code{font-family:Consolas,"Courier New",monospace;background:rgba(127,127,127,.15);padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:embed;font-size:.92em}
+  pre{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:10px;direction:ltr;text-align:left;font-size:13px;line-height:1.5;white-space:pre-wrap}
+  pre code{background:none;padding:0;color:inherit}
+  .c{color:#7fbf7f}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.93em}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+  th{background:rgba(46,125,50,.12)}
+  td:first-child{width:32%}
+  .note{background:rgba(198,106,18,.10);border-right:4px solid var(--accent2);padding:9px 13px;border-radius:6px;margin:10px 0}
+  .q{background:rgba(46,125,50,.09);border-right:4px solid var(--accent);padding:9px 13px;border-radius:6px;margin:10px 0}
+  .where{color:var(--muted);font-size:.9em}
+  footer{text-align:center;color:var(--muted);padding:24px 16px}
+  @media print{section{break-inside:auto}h2,h3{break-after:avoid}pre,table,.q,.note{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 Happy Farm: تطبيق المحاضرات في المشروع</h1>
+  <p>كل موضوع من محاضرات Unity (VR Lab 1 وSection 2 لحد 6) اتطبق فين في اللعبة، ومعاه الكود وإزاي توريه في Unity</p>
+</header>
+<main>
+
+<section>
+<h2>قبل ما تبدأ: مهم جدًا</h2>
+<div class="note">المحاضرات بتشرح كل حاجة <b>بالإيد من الـ Editor</b> (Add Component وتسحب وتسيب). في المشروع، نفس الخطوات دي اتعملت <b>بالكود</b> في سكريبت البيلدر (<code>HappyFarmProjectBuilder.cs</code>)، وهو بيعمل <code>new GameObject</code> و <code>AddComponent</code> ويملا خانات الـ Inspector.<br><br>
+<b>لو سألوك "عملت كذا إزاي؟"</b> قول الطريقة اليدوية اللي في المحاضرة، وبعدين قول: "وأنا عملتها بالكود بنفس الخطوات"، وافتح الـ Object في الـ Inspector ووريهم إن النتيجة واحدة.</div>
+<table>
+<tr><th>المحاضرة</th><th>الموضوع</th><th>أهم تطبيق في المشروع</th></tr>
+<tr><td>VR Lab 1</td><td>مقدمة Unity والواجهة</td><td>Project و Hierarchy و Inspector و Scene/Game</td></tr>
+<tr><td>Section 2</td><td>Project، و Camera، و Gizmo</td><td>الكاميرا Perspective اللي بتتبع اللاعب</td></tr>
+<tr><td>Section 3</td><td>3D Objects، و Import، و Material، و Script</td><td>الأشكال، والموديلات، وأكتر من 40 خامة، و Start/Update</td></tr>
+<tr><td>Section 4</td><td>Light و Audio</td><td>الشمس والقمر Directional، والصرخة بـ AudioSource</td></tr>
+<tr><td>Section 5</td><td>Physics</td><td>Colliders و CharacterController</td></tr>
+<tr><td>Section 6</td><td>Scenes، و Export، و UI</td><td>مشهدين، و Build EXE، و Canvas/Text/Button/Image</td></tr>
+</table>
+</section>
+
+<!-- ======================================================== VR LAB 1 -->
+<section>
+<h2>1. VR Lab 1: مقدمة Unity</h2>
+<table>
+<tr><th>من المحاضرة</th><th>اتطبق إزاي في المشروع</th></tr>
+<tr><td>Unity محرك بيعمل 2D و 3D، ومتعدد المنصات</td><td>اللعبة <b>3D</b> واتعملها Build لـ <b>Windows</b> كملف <code>HappyFarm.exe</code></td></tr>
+<tr><td>الكود مبني على <b>Mono/.NET</b> واللغة <b>C#</b></td><td>كل السكريبتات C#. وفي فولدر البيلد فيه <code>MonoBleedingEdge</code>، ودي نسخة Mono اللي بتشغّل الكود</td></tr>
+<tr><td>Unity بيدعم ملفات من 3ds Max و Maya و Blender</td><td>الموديلات <code>.fbx</code> (البقرة) و <code>.glb</code> (اللاعب والثعلب) معمولين ببرامج 3D واتعملهم Import</td></tr>
+<tr><td>Unity Hub و Editor</td><td>الإصدار <b>Unity 6000.6.3f1</b></td></tr>
+<tr><td><b>Project Window</b>: مكتبة الـ Assets</td><td>كل الشغل في <code>Assets/_Project</code>: Scripts، و Materials، و Prefabs، و Scenes، و Audio، و Animations</td></tr>
+<tr><td><b>Hierarchy</b>: كل GameObjects المشهد وإزاي متربطين ببعض</td><td>في GameScene: GameSystems، و Environment، و Fence، و CropPlots، و Animals، و Actors (Player و Thief)، و Main Camera، و HUDCanvas. واللاعب جواه Children: Visual، و ToolHoldPoint، و ShoutAudio</td></tr>
+<tr><td><b>Inspector</b>: خصايص الـ GameObject المختار</td><td>اختار <b>Player</b> هتلاقي PlayerController وفيه moveSpeed = 5.5 و shoutRange = 12 و maxHP = 100. واختار <b>Cow</b> هتلاقي milkCooldown = 15</td></tr>
+<tr><td><b>Scene View</b> للتعديل، و<b>Game View</b> للعب</td><td>Scene View فيها المربعات الصفرا (Gizmos) اللي بترسم حدود المزرعة. Game View بتشغّل اللعبة لما تدوس Play</td></tr>
+</table>
+<div class="q"><b>توريهم إزاي:</b> افتح <code>Assets/_Project/Scenes/GameScene</code>، وفرّجهم على الـ Hierarchy، ودوس على Player وفرّجهم على الـ Inspector، وبعدين دوس Play.</div>
+</section>
+
+<!-- ======================================================== SEC 2 -->
+<section>
+<h2>2. Section 2: Project، و Camera، و Gizmo، و Navigation</h2>
+<table>
+<tr><th>من المحاضرة</th><th>اتطبق إزاي في المشروع</th></tr>
+<tr><td>Setting up project: تختار نسخة و Template 3D</td><td>مشروع 3D بـ <b>URP</b> (Universal Render Pipeline)</td></tr>
+<tr><td><b>Main Camera</b> بتيجي مع أي مشهد جديد</td><td>فيه Main Camera في المشهدين. في GameScene عليها سكريبت <code>CameraFollow</code></td></tr>
+<tr><td>Camera: <b>Perspective للـ 3D</b> و Orthographic للـ 2D</td><td>الكاميرا <b>Perspective</b> لأن اللعبة 3D</td></tr>
+<tr><td><b>Field of View</b></td><td><code>cam.fieldOfView = 50f;</code></td></tr>
+<tr><td>Move / Rotate / Scale tools</td><td>نفسهم في الكود: <code>transform.position</code> للحركة، و <code>transform.rotation</code> للدوران، و <code>transform.localScale</code> للحجم</td></tr>
+<tr><td><b>RectTransform</b> للـ 2D والـ UI</td><td>كل عناصر الـ HUD والقايمة عليها RectTransform</td></tr>
+</table>
+<h3>الكاميرا بتتبع اللاعب</h3>
+<pre><code>public class CameraFollow : MonoBehaviour
+{
+    public Transform target;                               <span class="c">// اللاعب</span>
+    public Vector3 offset = new Vector3(0f, 13f, -10f);    <span class="c">// فوق اللاعب بـ 13 وورا بـ 10</span>
+
+    void LateUpdate()                                      <span class="c">// بعد ما اللاعب يتحرك</span>
+    {
+        Vector3 desired = target.position + offset;
+        transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, 0.18f); <span class="c">// ملاحقة ناعمة</span>
+        transform.rotation = Quaternion.LookRotation(target.position + Vector3.up - transform.position); <span class="c">// تبص عليه</span>
+    }
+}</code></pre>
+<h3>Move و Rotate و Scale بالكود</h3>
+<pre><code>transform.position += move * moveSpeed * Time.deltaTime;                  <span class="c">// Move: الحيوانات والثعلب</span>
+hinge.localRotation = closedRotation * Quaternion.Euler(0, currentAngle, 0); <span class="c">// Rotate: البوابة</span>
+plant.localScale = plantFullScale * s;                                     <span class="c">// Scale: الزرعة بتكبر</span></code></pre>
+</section>
+
+<!-- ======================================================== SEC 3 -->
+<section>
+<h2>3. Section 3: 3D Objects، و Import، و Materials، و Scripts</h2>
+
+<h3>3.1 Create 3D Object</h3>
+<p>المحاضرة: <b>GameObject → 3D Object → Cube</b>. في المشروع، كل الحاجات دي معمولة من أشكال Unity الجاهزة:</p>
+<table>
+<tr><th>الـ Object</th><th>معمول من إيه</th></tr>
+<tr><td>الفرخة</td><td>Sphere (جسم وراس وجناحين وعينين) + Cube (منقار وعرف وديل) + Cylinder (رجلين)</td></tr>
+<tr><td>حوض الزرع</td><td>Cube للتراب، و Spheres للورق والتمرة، و Cylinder للعود</td></tr>
+<tr><td>البوابة والسور وحامل العدة</td><td>Cubes</td></tr>
+<tr><td>الشجر</td><td>Cylinder للجذع، و 2 Sphere للورق</td></tr>
+<tr><td>الحظيرة والصومعة والتبن</td><td>Cube، و Cylinder + Sphere، و Cylinder نايمة</td></tr>
+<tr><td>الأرض</td><td>Plane</td></tr>
+</table>
+<pre><code><span class="c">// نفس اللي بيحصل لما تدوس GameObject → 3D Object → Cube</span>
+var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+go.name = "Beak";
+go.transform.SetParent(chicken, false);          <span class="c">// تحطه جوه الفرخة في الـ Hierarchy</span>
+go.transform.localPosition = new Vector3(0f, 0.76f, 0.42f);
+go.transform.localScale    = new Vector3(0.09f, 0.07f, 0.15f);
+go.GetComponent&lt;Renderer&gt;().sharedMaterial = beakMaterial;</code></pre>
+
+<h3>3.2 Import 3D File</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>Import New Asset، أو سحب الملف لجوه Unity</td><td>الموديلات كانت موجودة في فولدر Assets: <code>SK_Cow.fbx</code>، و <code>dragon_fist_lee_sin.glb</code> (اللاعب)، و <code>swiper...glb</code> (الثعلب)</td></tr>
+<tr><td>الصيغ المشهورة: <b>.fbx</b> و .obj و .dae و .3ds</td><td>البقرة <b>.fbx</b>، وملفات الأنيميشن بتاعتها كمان .fbx: Idle و Walk و Eating</td></tr>
+<tr><td>تسحب الموديل للمشهد</td><td>اتحط في المشهد بالكود (<code>PrefabUtility.InstantiatePrefab</code>) واتظبط حجمه أوتوماتيك: اللاعب 1.8م، والبقرة 1.55م</td></tr>
+</table>
+
+<h3>3.3 Materials</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>Assets → Create → Material</td><td>فيه أكتر من 40 Material في <code>Assets/_Project/Materials</code></td></tr>
+<tr><td><b>Albedo</b> = اللون</td><td><code>M_SoilDry</code> بني فاتح، و <code>M_SoilWet</code> بني غامق (التراب المسقي)، و <code>M_CropReady</code> برتقالي، و <code>M_BarnRed</code> أحمر</td></tr>
+<tr><td><b>Metallic</b></td><td>صفر لكل الخامات (مفيش حاجة معدنية لامعة جدًا)</td></tr>
+<tr><td><b>Smoothness</b>: الانعكاس بيبقى أوضح</td><td>معدن الأدوات <b>0.75</b> بيلمع، والتراب <b>0.05</b> مطفي، والتراب المسقي <b>0.25</b> أكتر شوية علشان باين مبلول</td></tr>
+<tr><td><b>Texture → Material</b> (صورة على Albedo)</td><td>خامة البقرة <code>M_Cow_URP</code> عليها صورة <code>T_Cow_B</code> (والـ Normal Map <code>T_Cow_N</code>)</td></tr>
+<tr><td>أنواع الخامات: <b>Particles</b></td><td>قطرات المية لما تسقي، والنور الأخضر لما تاكل (<code>M_ParticleWater</code> و <code>M_ParticleHeal</code>)</td></tr>
+<tr><td>أنواع الخامات: <b>Unlit</b> (مابتتأثرش بالإضاءة)</td><td>شريط التقدم اللي فوق الثعلب (<code>M_BarBg</code> و <code>M_BarFill</code>)، علشان يفضل واضح حتى بالليل</td></tr>
+<tr><td>أنواع الخامات: <b>Skybox</b></td><td>السما، وبتغمق بالليل (<code>_Exposure</code>)</td></tr>
+<tr><td>تحط الخامة على الـ Object بالسحب</td><td><code>renderer.sharedMaterial = material;</code></td></tr>
+</table>
+<pre><code><span class="c">// نفس اللي بتعمله في الـ Inspector: Albedo و Smoothness و Metallic</span>
+var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+m.SetColor("_BaseColor", new Color(0.30f, 0.19f, 0.10f));   <span class="c">// Albedo</span>
+m.SetFloat("_Smoothness", 0.25f);                            <span class="c">// Smoothness</span>
+m.SetFloat("_Metallic", 0f);                                 <span class="c">// Metallic</span>
+m.SetTexture("_BaseMap", cowTexture);                        <span class="c">// صورة على Albedo</span>
+AssetDatabase.CreateAsset(m, "Assets/_Project/Materials/M_SoilWet.mat");</code></pre>
+<div class="note">المشروع <b>URP</b>، فالخامات بتستخدم Shader <code>Universal Render Pipeline/Lit</code>. ولو استخدمت Shader مش URP، الخامة هتطلع <b>بينك</b>.</div>
+
+<h3>3.4 Scripts</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>Create → C# Script</td><td>فيه 20 سكريبت في <code>Assets/_Project/Scripts</code></td></tr>
+<tr><td><b>اسم الملف = اسم الكلاس</b></td><td><code>PlayerController.cs</code> جواه <code>class PlayerController</code>، و <code>CropPlot.cs</code> جواه <code>class CropPlot</code></td></tr>
+<tr><td><b>MonoBehaviour</b>: الكلاس الأساسي لكل السكريبتات</td><td>كل السكريبتات بتورث منه: <code>public class CowController : MonoBehaviour</code></td></tr>
+<tr><td><code>gameObject.transform.position</code></td><td>مستخدم في كل حتة، زي مكان اللاعب والمسافة بينه وبين الثعلب</td></tr>
+<tr><td><b>Start()</b>: مرة واحدة في الأول، ومثالها <code>health = 100</code></td><td>شوف الكود تحت</td></tr>
+<tr><td><b>Update()</b>: كل فريم، للإدخال والحاجات المستمرة</td><td>شوف الكود تحت</td></tr>
+<tr><td>Task: حرّك أو لف Object بزرار</td><td>WASD بتحرك اللاعب، و <b>E</b> بتلف البوابة (تفتحها وتقفلها)، و <b>G</b> بترجّع الأداة</td></tr>
+<tr><td>Task: اخفي Object بزرار</td><td><code>SetActive(false)</code> بيخفي إزازة اللبن لما البقرة تتحلب، والشنطة لما الثعلب يوقّع المسروق، والقوايم</td></tr>
+</table>
+<h3>Start/Awake: نفس مثال المحاضرة (health = 100)</h3>
+<pre><code>public class PlayerController : MonoBehaviour
+{
+    public int maxHP = 100;
+    public int HP { get; private set; }
+
+    void Awake()
+    {
+        HP = maxHP;          <span class="c">// ← health = 100 زي مثال المحاضرة بالظبط</span>
+    }
+}
+
+public class CowController : MonoBehaviour
+{
+    void Start()             <span class="c">// مرة واحدة قبل أول فريم</span>
+    {
+        milkTimer = Random.Range(0f, 4f);
+        target = transform.position;
+    }
+}</code></pre>
+<h3>Update: كل فريم</h3>
+<pre><code>void Update()   <span class="c">// PlayerController</span>
+{
+    Vector2 input = GameInput.Move();                          <span class="c">// قراءة الكيبورد (Input detection)</span>
+    cc.Move(move * moveSpeed * Time.deltaTime);                <span class="c">// حركة مستمرة</span>
+    if (GameInput.InteractDown()) CurrentInteractable.Interact(this);   <span class="c">// E</span>
+    if (GameInput.AttackDown()) TryShout();                    <span class="c">// F</span>
+    if (GameInput.EatDown()) TryEat();                         <span class="c">// Q</span>
+}
+
+void Update()   <span class="c">// CropPlot: الزرعة بتكبر كل فريم</span>
+{
+    if (State == CropState.Growing)
+        Progress += Time.deltaTime * mult / baseGrowTime;
+}</code></pre>
+<div class="q"><b>سؤال: Awake ولا Start؟</b> Awake بتشتغل الأول، أول ما الـ Object يتعمل. Start بتشتغل بعدها قبل أول فريم، وتنفع للحاجات اللي محتاجة سكريبتات تانية تكون جاهزة.<br>
+<b>سؤال: ليه <code>Time.deltaTime</code>؟</b> علشان السرعة تبقى واحدة على أي جهاز، سواء الـ FPS عالي أو واطي.</div>
+</section>
+
+<!-- ======================================================== SEC 4 -->
+<section>
+<h2>4. Section 4: الإضاءة والصوت</h2>
+
+<h3>4.1 Lights</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td><b>Directional Light</b>: زي الشمس، بتنور المشهد كله بالتساوي</td><td><b>Sun (Directional Light)</b> و <b>Moon (Night Fill Light)</b> الاتنين Directional</td></tr>
+<tr><td><b>Color</b></td><td>الشمس لونها أصفر دافي بالنهار، وأزرق بالليل</td></tr>
+<tr><td><b>Intensity</b></td><td>الشمس 1.25 بالنهار و 0.25 بالليل، والقمر من 0 لـ 0.35</td></tr>
+<tr><td><b>Shadow Type</b>: No / Hard / Soft</td><td>الشمس <b>Soft Shadows</b>، والقمر <b>No Shadows</b></td></tr>
+<tr><td><b>Mode: Realtime</b> للإضاءة اللي بتتغير وقت اللعب</td><td>الإضاءة Realtime لأنها بتتغير مع دورة الليل والنهار</td></tr>
+<tr><td><b>Light script</b>: <code>Light.intensity</code> و <code>Light.color</code> و <code>Light.enabled</code></td><td><b>التلاتة مستخدمين</b> في <code>DayNightCycle.cs</code></td></tr>
+</table>
+<h3>إنشاء الإضاءة (زي Add Component → Light)</h3>
+<pre><code>var sun = new GameObject("Sun (Directional Light)").AddComponent&lt;Light&gt;();
+sun.type = LightType.Directional;                       <span class="c">// Type</span>
+sun.shadows = LightShadows.Soft;                        <span class="c">// Shadow Type</span>
+sun.intensity = 1.25f;                                  <span class="c">// Intensity</span>
+sun.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
+
+var moon = new GameObject("Moon (Night Fill Light)").AddComponent&lt;Light&gt;();
+moon.type = LightType.Directional;
+moon.shadows = LightShadows.None;
+moon.color = new Color(0.55f, 0.65f, 1f);               <span class="c">// Color: أزرق</span>
+moon.intensity = 0f;</code></pre>
+<h3>Light script: نفس الـ 3 خصايص اللي في المحاضرة</h3>
+<pre><code>public class DayNightCycle : MonoBehaviour
+{
+    public Light sun;     <span class="c">// اتسحبت في الـ Inspector (زي myLight في المحاضرة)</span>
+    public Light moon;
+
+    private void Apply(float t)        <span class="c">// t: صفر = نهار، و 1 = ليل</span>
+    {
+        sun.color     = Color.Lerp(dayLightColor, nightLightColor, t);   <span class="c">// ← Light.color</span>
+        sun.intensity = Mathf.Lerp(1.25f, 0.25f, t);                     <span class="c">// ← Light.intensity</span>
+        moon.intensity = Mathf.Lerp(0f, 0.35f, t);
+        moon.enabled  = t &gt; 0.01f;                                       <span class="c">// ← Light.enabled</span>
+        RenderSettings.ambientLight = Color.Lerp(dayAmbient, nightAmbient, t);
+    }
+}</code></pre>
+<div class="q"><b>توريهم إزاي:</b> دوس Play، وبعدين دوس <b>N</b>. الإضاءة هتتحول لليل في 3 ثواني، وفي الـ Inspector هتشوف Intensity و Color بتوع الـ Sun بيتغيروا.</div>
+<div class="note"><b>Point و Spot و Area Light:</b> مش مستخدمين. اللعبة في مزرعة مفتوحة، فالـ Directional هو اللي بيمثل الشمس والقمر صح.</div>
+
+<h3>4.2 Audio</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>Step 1: <b>Import</b> ملف صوت (MP3 أو WAV)</td><td><code>Assets/_Project/Audio/sankar_no_swiping.mp3</code> (صرخة "سنكر لا تسرق!")</td></tr>
+<tr><td>Step 2: <b>Audio Source</b> على GameObject</td><td>GameObject اسمه <b>ShoutAudio</b> جوه Player وعليه AudioSource. وكمان AudioSource على <b>GameSystems</b> لأصوات اللعبة (حلب، وبيض، وإنذار...)</td></tr>
+<tr><td>Step 3: <b>AudioClip</b></td><td>الكليب متحط في AudioSource وفي متغير <code>shoutClip</code></td></tr>
+<tr><td><b>Play On Awake</b></td><td><code>false</code> علشان الصوت مايشتغلش أول ما اللعبة تبدأ</td></tr>
+<tr><td><b>Loop</b></td><td><code>false</code> (الصرخة بتتقال مرة واحدة)</td></tr>
+<tr><td><b>Volume</b></td><td><code>1</code> (أعلى صوت)</td></tr>
+<tr><td><b>Spatial Blend</b></td><td><code>0</code> يعني <b>2D</b>: بتتسمع بنفس العلو مهما كان اللاعب بعيد</td></tr>
+<tr><td><b>Pitch</b></td><td>على الافتراضي (1)</td></tr>
+<tr><td>Step 4: <b>التشغيل بسكريبت</b></td><td><code>shoutSource.Play()</code> لما تدوس F، و <code>PlayOneShot</code> لأصوات اللعبة</td></tr>
+</table>
+<pre><code><span class="c">// Step 2 و 3: Add Component → Audio Source وظبط الخصايص</span>
+var src = shoutGo.AddComponent&lt;AudioSource&gt;();
+src.clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;("Assets/_Project/Audio/sankar_no_swiping.mp3");
+src.playOnAwake = false;     <span class="c">// Play On Awake</span>
+src.loop = false;            <span class="c">// Loop</span>
+src.volume = 1f;             <span class="c">// Volume</span>
+src.spatialBlend = 0f;       <span class="c">// 2D</span>
+
+<span class="c">// Step 4: التشغيل بسكريبت (PlayerController.TryShout)</span>
+if (GameInput.AttackDown())          <span class="c">// F</span>
+{
+    shoutSource.Play();
+    HUDController.Instance.ShowShout("سنكر لا تسرق!", "Swiper, no swiping!");
+}
+
+<span class="c">// أصوات اللعبة (AudioFX)</span>
+source.PlayOneShot(clip, volume);    <span class="c">// بيشغّل الصوت من غير ما يوقف اللي شغال</span></code></pre>
+<div class="q"><b>سؤال: الفرق بين Play و PlayOneShot؟</b> <code>Play</code> بيشغّل الكليب اللي في الـ AudioSource، ولو اتنادى تاني بيبدأه من الأول. <code>PlayOneShot</code> بيشغّل كليب فوق اللي شغال، فينفع أكتر من صوت يشتغلوا مع بعض (مثلًا بيضة وبقرة في نفس الوقت).</div>
+</section>
+
+<!-- ======================================================== SEC 5 -->
+<section>
+<h2>5. Section 5: Physics</h2>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>أنواع الفيزياء: Collider، و Rigidbody، و Joint، و Cloth، و <b>Character control</b></td><td><b>Collider</b> و <b>Character control</b> (CharacterController على اللاعب)</td></tr>
+<tr><td><b>Box Collider</b></td><td>البقرة، والبوابة، وحامل العدة، وكل ضلع في السور، و4 حيطان مخفية حوالين العالم</td></tr>
+<tr><td>Box Collider: <b>Center و Size</b></td><td>البقرة: Center = (0, 0.8, 0) و Size = (0.9, 1.4, 2.0)</td></tr>
+<tr><td><b>Capsule Collider</b></td><td>الـ CharacterController نفسه على شكل كبسولة (ارتفاعها 1.8 ونص قطرها 0.4)</td></tr>
+<tr><td><b>Mesh Collider</b></td><td>الأرض (Plane)</td></tr>
+<tr><td>Mesh Collider تقيل في الحسابات</td><td>علشان كده السور كل ضلع ليه <b>Box Collider واحد بس</b>، مش Collider لكل لوح خشب</td></tr>
+<tr><td><b>Static Collider</b>: Collider من غير Rigidbody</td><td>السور، والبوابة، والحيطان، والحظيرة، وجذوع الشجر كلهم Static Colliders</td></tr>
+<tr><td><b>Is Kinematic</b>: الحركة بالـ Transform مش بالفيزيا</td><td>الحيوانات والثعلب بيتحركوا بالـ Transform مباشرة، ودي نفس فكرة الـ Kinematic</td></tr>
+<tr><td><code>transform.Translate(Vector3.down * _speed * Time.deltaTime)</code></td><td>نفس المعادلة: <code>transform.position += direction * speed * Time.deltaTime</code></td></tr>
+<tr><td>Prefab للعدو بيظهر في مكان عشوائي (Respawn)</td><td>الثعلب بيرجع يظهر عند نقطة ThiefSpawn بالليل. الفرخة بتعمل بيضة بـ <code>Instantiate(eggPrefab)</code>. الحيوانات بتمشي لنقط عشوائية بـ <code>Random.Range</code></td></tr>
+</table>
+<h3>Colliders</h3>
+<pre><code><span class="c">// Add Component → Physics → Box Collider (البقرة)</span>
+var col = cow.AddComponent&lt;BoxCollider&gt;();
+col.center = new Vector3(0f, 0.8f, 0f);   <span class="c">// Center</span>
+col.size   = new Vector3(0.9f, 1.4f, 2.0f); <span class="c">// Size</span>
+
+<span class="c">// السور: Collider واحد للضلع كله بدل Collider لكل لوح</span>
+var bc = colliderGo.AddComponent&lt;BoxCollider&gt;();
+bc.size = new Vector3(length + 0.2f, 2.4f, 0.5f);</code></pre>
+<h3>Character Control</h3>
+<pre><code>var cc = player.AddComponent&lt;CharacterController&gt;();
+cc.height = 1.8f; cc.radius = 0.4f; cc.center = new Vector3(0f, 0.9f, 0f);
+
+<span class="c">// في Update: الجاذبية والحركة، وبيقف عند الـ Colliders لوحده</span>
+verticalVel = cc.isGrounded ? -2f : verticalVel + gravity * Time.deltaTime;   <span class="c">// gravity = -20</span>
+cc.Move((move * moveSpeed + Vector3.up * verticalVel) * Time.deltaTime);</code></pre>
+<h3>الحركة بالـ Transform (زي مثال Enemy في المحاضرة)</h3>
+<pre><code><span class="c">// المحاضرة:  transform.Translate(Vector3.down * _speed * Time.deltaTime);</span>
+<span class="c">// المشروع (الثعلب):</span>
+Vector3 to = dest - transform.position; to.y = 0f;
+transform.position += to.normalized * speed * Time.deltaTime;
+
+<span class="c">// Respawn: الثعلب بيرجع يظهر عند نقطة البداية</span>
+transform.position = Area.thiefSpawnPoint.position;
+
+<span class="c">// Instantiate من Prefab (الفرخة بتعمل بيضة)</span>
+Instantiate(eggPrefab, pos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));</code></pre>
+<div class="q"><b>سؤال: ليه مافيش Rigidbody؟</b> "استخدمت <b>Character control</b>، وده من أنواع الفيزياء في المحاضرة. الـ CharacterController بيقف عند الـ Colliders من غير ما الفيزيا تزق اللاعب أو تقلبه، فالحركة مضبوطة. والثعلب والحيوانات بيتحركوا بالـ Transform زي الـ Kinematic، لأن حركتهم محسوبة بالكود."<br><br>
+<b>سؤال: OnCollisionEnter و Is Trigger؟</b> مش مستخدمين. التفاعل بيتحسب بالمسافة: اللاعب لازم يكون على بعد 2.4 متر أو أقل من الحاجة. وده أدق لما يبقى فيه حاجات كتير جنب بعض، لأن اللعبة بتختار الأقرب.</div>
+</section>
+
+<!-- ======================================================== SEC 6 -->
+<section>
+<h2>6. Section 6: Scenes، و Export Game، و UI</h2>
+
+<h3>6.1 Scenes</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>Create Scene وتحفظها</td><td>مشهدين في <code>Assets/_Project/Scenes</code>: <b>MainMenu</b> و <b>GameScene</b></td></tr>
+<tr><td>Loading scenes</td><td>زرار PLAY بيفتح GameScene، وزرار Main Menu بيرجع للقايمة، و Restart بيعيد المشهد</td></tr>
+<tr><td>Save Scene (Ctrl+S)</td><td><code>EditorSceneManager.SaveScene(scene, path)</code></td></tr>
+</table>
+<pre><code>using UnityEngine.SceneManagement;
+
+public void Play()         { SceneManager.LoadScene("GameScene"); }      <span class="c">// MainMenuUI</span>
+public void GoToMainMenu() { SceneManager.LoadScene("MainMenu"); }       <span class="c">// GameManager</span>
+public void Restart()      { SceneManager.LoadScene(SceneManager.GetActiveScene().name); }</code></pre>
+
+<h3>6.2 Export Game</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td>File → <b>Build Settings</b></td><td>المشاهد متسجلة: <b>MainMenu (0)</b> أول حاجة بتفتح، و <b>GameScene (1)</b></td></tr>
+<tr><td>Make sure all scenes are in build settings</td><td>الاتنين متعلّم عليهم Enabled</td></tr>
+<tr><td>Select platform (Windows)</td><td><b>Windows 64-bit</b></td></tr>
+<tr><td>Builds → Windows (تنظيم الفولدرات)</td><td><code>D:\happyfarm\Build\Windows\HappyFarm.exe</code></td></tr>
+<tr><td>Player Settings: Product Name، و Icon، و Fullscreen</td><td>متسابين على الافتراضي، وده مكان تغيير اسم اللعبة والأيقونة لو احتجت</td></tr>
+</table>
+<pre><code><span class="c">// Build Settings: المشاهد بالترتيب</span>
+EditorBuildSettings.scenes = new[] {
+    new EditorBuildSettingsScene("Assets/_Project/Scenes/MainMenu.unity", true),   <span class="c">// 0</span>
+    new EditorBuildSettingsScene("Assets/_Project/Scenes/GameScene.unity", true),  <span class="c">// 1</span>
+};
+
+<span class="c">// زرار Build (Tools → Happy Farm → Build Windows EXE)</span>
+BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+    scenes = scenes,
+    locationPathName = "D:/happyfarm/Build/Windows/HappyFarm.exe",
+    target = BuildTarget.StandaloneWindows64,
+});</code></pre>
+<div class="note">الـ EXE <b>مايشتغلش لوحده</b>. محتاج الملفات اللي جنبه (<code>HappyFarm_Data</code>، و <code>UnityPlayer.dll</code>، و <code>MonoBleedingEdge</code>)، فلو هتبعته، ابعت فولدر Windows كله.</div>
+
+<h3>6.3 UI</h3>
+<table>
+<tr><th>من المحاضرة</th><th>في المشروع</th></tr>
+<tr><td><b>Canvas</b>: الحاوية اللي فيها كل عناصر الـ UI</td><td><b>MainMenuCanvas</b> في القايمة، و <b>HUDCanvas</b> في اللعبة</td></tr>
+<tr><td><b>Canvas Scaler</b>: تظبيط على مقاسات الشاشات</td><td><b>Scale With Screen Size</b> بمقاس 1920×1080، فالواجهة بتتظبط على أي شاشة</td></tr>
+<tr><td><b>Render Mode</b></td><td><b>Screen Space – Overlay</b>: الواجهة فوق اللعبة على طول</td></tr>
+<tr><td><b>Panel</b>: حاوية بلون أو صورة</td><td>StatusPanel (فوق على الشمال)، و Pause، و Victory، و Game Over، و How To Play</td></tr>
+<tr><td><b>Text</b>: النوع الافتراضي UI Text (مش TextMeshPro)</td><td><b>UI Text العادي</b> في كل حتة: HP، والمستوى، والمهام، والمخزون، والوقت، والرسايل</td></tr>
+<tr><td>Text properties: Font و Font Size و Alignment و Font Style</td><td>كلها متظبطة، مثلًا عنوان "HAPPY FARM" حجمه 150 و Bold و Middle Center</td></tr>
+<tr><td><b>Text بسكريبت</b></td><td><code>HUDController</code> بيحدّث النصوص كل فريم</td></tr>
+<tr><td><b>3D Text Mesh</b></td><td>يافطة "HAPPY FARM" عند البوابة وكلمة "TOOLS" على حامل العدة</td></tr>
+<tr><td><b>Button</b> و <b>OnClick</b></td><td>PLAY، و HOW TO PLAY، و QUIT، و Resume، و Restart، و Main Menu، و GOT IT</td></tr>
+<tr><td>Normal / Highlighted / Pressed / Selected Color</td><td>متظبطين في كل زرار (بيفتح لما الماوس يقف عليه وبيغمق لما تدوس)</td></tr>
+<tr><td>Button Text جوه الـ Button</td><td>كل زرار جواه Text Child</td></tr>
+<tr><td>ربط OnClick بدالة (DisplayMessage)</td><td>الزراير متربطة بدوال زي <code>MainMenuUI.Play</code> و <code>HUDController.OnResumeButton</code></td></tr>
+<tr><td><b>Image</b> و Source Image و Color</td><td>خلفية القايمة كلها Images: السما، والشمس، والسحاب، والتلال، والحظيرة، والسور. وكمان شريط الـ HP وطبقة الشاشة الحمرا</td></tr>
+<tr><td><b>Image Type: Simple / Sliced</b></td><td>الـ Panels والزراير <b>Sliced</b> (الأطراف بتفضل مدورة مهما الحجم اتغير)</td></tr>
+<tr><td>Texture Type → <b>Sprite (2D and UI)</b></td><td>صورة الدايرة <code>Assets/_Project/UI/Circle.png</code> نوعها Sprite</td></tr>
+</table>
+<h3>Canvas و Canvas Scaler</h3>
+<pre><code>var canvas = go.AddComponent&lt;Canvas&gt;();
+canvas.renderMode = RenderMode.ScreenSpaceOverlay;                <span class="c">// Render Mode</span>
+var scaler = go.AddComponent&lt;CanvasScaler&gt;();
+scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;  <span class="c">// Canvas Scaler</span>
+scaler.referenceResolution = new Vector2(1920f, 1080f);
+go.AddComponent&lt;GraphicRaycaster&gt;();                              <span class="c">// علشان الزراير تستقبل الضغط</span></code></pre>
+<h3>Text بسكريبت (زي TextDemo في المحاضرة)</h3>
+<pre><code>using UnityEngine.UI;
+
+public class HUDController : MonoBehaviour
+{
+    public Text hpText;          <span class="c">// اتسحب في الـ Inspector</span>
+    public Text inventoryText;
+
+    void Update()
+    {
+        hpText.text = "HP  " + player.HP + " / " + player.maxHP;
+        inventoryText.text = "Crops: " + player.Crops + "   Eggs: " + player.Eggs + "   Milk: " + player.Milk;
+    }
+}</code></pre>
+<h3>Button و OnClick (زي ButtonDemo في المحاضرة)</h3>
+<pre><code>public class MainMenuUI : MonoBehaviour
+{
+    public void Play() { SceneManager.LoadScene("GameScene"); }   <span class="c">// الدالة اللي OnClick بيناديها</span>
+    public void Quit() { Application.Quit(); }
+}
+
+<span class="c">// الربط (زي ما تسحب الـ Object للـ OnClick وتختار الدالة):</span>
+var btn = buttonGo.AddComponent&lt;Button&gt;();
+UnityEventTools.AddPersistentListener(btn.onClick, menu.Play);
+
+<span class="c">// ألوان الزرار</span>
+var cb = btn.colors;
+cb.normalColor = Color.white;
+cb.highlightedColor = new Color(1.12f, 1.12f, 1.12f);
+cb.pressedColor = new Color(0.8f, 0.8f, 0.8f);
+btn.colors = cb;</code></pre>
+<div class="q"><b>توريهم إزاي:</b> افتح MainMenu، ودوس على PlayButton، وفي الـ Inspector انزل لـ <b>On Click()</b>. هتلاقيه متربط بـ <code>MainMenuUI.Play</code>، بنفس الشكل اللي في المحاضرة.</div>
+<h3>Image وتحويل صورة لـ Sprite</h3>
+<pre><code>var img = rect.gameObject.AddComponent&lt;Image&gt;();
+img.sprite = circleSprite;                  <span class="c">// Source Image</span>
+img.color = new Color(1f, 0.86f, 0.25f);    <span class="c">// Color (الشمس)</span>
+img.type = Image.Type.Sliced;               <span class="c">// Image Type</span>
+
+<span class="c">// Texture Type → Sprite (2D and UI) ← Apply</span>
+var imp = (TextureImporter)AssetImporter.GetAtPath("Assets/_Project/UI/Circle.png");
+imp.textureType = TextureImporterType.Sprite;
+imp.SaveAndReimport();</code></pre>
+</section>
+
+<!-- ======================================================== NOT USED -->
+<section>
+<h2>7. حاجات في المحاضرات مش في المشروع (ولو سألوك تقول إيه)</h2>
+<table>
+<tr><th>الموضوع</th><th>الرد</th></tr>
+<tr><td>Point و Spot و Area Light</td><td>المزرعة مفتوحة، فالـ Directional هو الأنسب للشمس والقمر. لو عايز أنور فانوس هستخدم Point Light، ولكشاف هستخدم Spot Light.</td></tr>
+<tr><td>Rigidbody و AddForce و useGravity</td><td>استخدمت CharacterController (Character control) للاعب، والجاذبية محسوبة في الكود (<code>gravity = -20</code>).</td></tr>
+<tr><td>OnCollisionEnter و Is Trigger</td><td>التفاعل بالمسافة (2.4 متر)، علشان اللعبة تختار أقرب حاجة لما يبقى فيه كذا حاجة جنب بعض.</td></tr>
+<tr><td>Pitch</td><td>متساب على 1.</td></tr>
+<tr><td>Cookie و Halo و Flare</td><td>مش مستخدمين.</td></tr>
+<tr><td>Orthographic Camera</td><td>ده للـ 2D، واللعبة 3D فالكاميرا Perspective.</td></tr>
+<tr><td>Joint و Cloth</td><td>مش محتاجينهم في اللعبة.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>8. أهم حاجات تذاكرها للمناقشة</h2>
+<ol>
+<li><b>Start و Update</b> و Awake والفرق بينهم، ومثال <code>HP = 100</code>.</li>
+<li><b>MonoBehaviour</b>، وإن اسم الملف لازم يبقى زي اسم الكلاس.</li>
+<li><b>Material:</b> Albedo، و Smoothness، و Metallic، والصورة على Albedo (البقرة).</li>
+<li><b>Directional Light</b>، و <code>light.color</code> و <code>light.intensity</code> و <code>light.enabled</code> في DayNightCycle.</li>
+<li><b>AudioSource:</b> Clip، و Play On Awake، و Loop، و Volume، و Spatial Blend، و <code>Play()</code>.</li>
+<li><b>Box Collider</b> (Center و Size)، و Static Collider، و <b>CharacterController</b>.</li>
+<li><b>Canvas</b> و Canvas Scaler، و <b>Text</b> بسكريبت، و <b>Button</b> و OnClick، و <b>Image</b> و Sprite.</li>
+<li><b>Scenes</b> و <code>SceneManager.LoadScene</code>، و <b>Build Settings</b> → Windows → Build.</li>
+</ol>
+</section>
+
+</main>
+<footer>Happy Farm – تطبيق محاضرات Unity في المشروع</footer>
+</body>
+</html>

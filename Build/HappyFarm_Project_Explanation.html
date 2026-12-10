@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Farm – شرح المشروع من الألف للياء</title>
+<style>
+  :root{--bg:#fbf8f1;--card:#fff;--ink:#2b2118;--muted:#6b5d4f;--accent:#2e7d32;--accent2:#c66a12;--line:#e6dccb;--code:#1e1e1e;--codeink:#e8e8e8;}
+  @media (prefers-color-scheme: dark){:root{--bg:#17140f;--card:#211c16;--ink:#efe6d8;--muted:#b3a593;--accent:#7cd57f;--accent2:#f0a050;--line:#3a3127;--code:#0f0f0f;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85;font-size:17px}
+  header{background:linear-gradient(135deg,#3f8f3a,#a5c94a);color:#fff;padding:48px 16px 36px;text-align:center}
+  header h1{margin:0;font-size:2.4em;letter-spacing:1px}
+  header p{margin:8px 0 0;opacity:.95}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 24px;margin:20px 0}
+  nav.toc ol{margin:0;padding-right:22px;columns:2;column-gap:32px}
+  @media (max-width:700px){nav.toc ol{columns:1}}
+  nav.toc a{color:var(--accent);text-decoration:none}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 24px 20px;margin:22px 0}
+  h2{color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:6px;margin-top:22px}
+  h3{color:var(--accent2);margin-bottom:4px}
+  h4{margin-bottom:2px}
+  code{font-family:Consolas,"Courier New",monospace;background:rgba(127,127,127,.15);padding:1px 6px;border-radius:5px;direction:ltr;unicode-bidi:embed;font-size:.92em}
+  pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:10px;overflow-x:auto;direction:ltr;text-align:left;font-size:14px;line-height:1.55}
+  pre code{background:none;padding:0;color:inherit}
+  .c{color:#7fbf7f}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95em}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+  th{background:rgba(46,125,50,.12)}
+  .note{background:rgba(198,106,18,.10);border-right:4px solid var(--accent2);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .q{background:rgba(46,125,50,.09);border-right:4px solid var(--accent);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .tree{direction:ltr;text-align:left}
+  footer{text-align:center;color:var(--muted);padding:30px 16px}
+  @media print{nav.toc{display:none}section{break-inside:avoid-page}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 HAPPY FARM</h1>
+  <p>شرح المشروع كامل من الألف للياء: الفكرة، والأدوات، وكل سكريبت، وكل Object، وإزاي اتبنى لحد ملف الـ EXE</p>
+</header>
+<main>
+
+<nav class="toc">
+  <strong>الفهرس</strong>
+  <ol>
+    <li><a href="#s1">فكرة اللعبة وطريقة اللعب</a></li>
+    <li><a href="#s2">الأدوات والبيئة</a></li>
+    <li><a href="#s3">مراحل بناء المشروع بالترتيب</a></li>
+    <li><a href="#s4">تنظيم الفولدرات</a></li>
+    <li><a href="#s5">كل حاجة اتجابت منين</a></li>
+    <li><a href="#s6">الـ Builder (أهم فكرة)</a></li>
+    <li><a href="#s7">شكل المشهد (Hierarchy)</a></li>
+    <li><a href="#s8">GameSystems: مخ اللعبة</a></li>
+    <li><a href="#s9">البيئة والسور والبوابة</a></li>
+    <li><a href="#s10">IInteractable: نظام التفاعل</a></li>
+    <li><a href="#s11">الأحواض والأدوات</a></li>
+    <li><a href="#s12">الحيوانات والبيض</a></li>
+    <li><a href="#s13">اللاعب</a></li>
+    <li><a href="#s14">الثعلب (FSM)</a></li>
+    <li><a href="#s15">الأنيميشن والموديلات</a></li>
+    <li><a href="#s16">الكاميرا والإضاءة والصوت</a></li>
+    <li><a href="#s17">الواجهة UI والعربي</a></li>
+    <li><a href="#s18">الاختبار</a></li>
+    <li><a href="#s19">عمل ملف EXE</a></li>
+    <li><a href="#s20">مشاكل قابلتني وحلها</a></li>
+    <li><a href="#s21">Design Patterns</a></li>
+    <li><a href="#s22">أسئلة المناقشة المتوقعة</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================ 1 -->
+<section id="s1">
+<h2>1. فكرة اللعبة وطريقة اللعب</h2>
+<p>لعبة مزرعة 3D. اللاعب بيزرع ويحلب البقر ويلم البيض بالنهار، وبالليل بييجي <b>ثعلب حرامي</b> يحاول يسرق المحاصيل والبيض. على اللاعب يقفل البوابة ويصرخ على الثعلب <b>"سنكر لا تسرق!"</b> علشان يهرب.</p>
+
+<table>
+<tr><th>الزرار</th><th>الوظيفة</th></tr>
+<tr><td><code>W A S D</code> / الأسهم</td><td>الحركة</td></tr>
+<tr><td><code>E</code></td><td>تفاعل: تاخد أداة، تحرت وتزرع، تسقي، تحصد، تفتح وتقفل البوابة، تحلب، تلم البيض</td></tr>
+<tr><td><code>G</code></td><td>ترجّع الأداة اللي في إيدك للحامل</td></tr>
+<tr><td><code>F</code></td><td>تصرخ على الثعلب (لازم يكون على بعد 12 متر أو أقل)</td></tr>
+<tr><td><code>Q</code></td><td>تاكل وتزود الـ HP</td></tr>
+<tr><td><code>Esc</code></td><td>إيقاف مؤقت</td></tr>
+<tr><td><code>N</code></td><td>تقلب ليل/نهار (للتجربة)</td></tr>
+</table>
+
+<ul>
+<li><b>الفوز:</b> تخلّص مهام 3 مستويات (Beginner Farmer، Farm Guardian، Master Farmer).</li>
+<li><b>الخسارة:</b> الـ HP يوصل 0، أو الثعلب يهرب بـ 5 حاجات مسروقة.</li>
+<li><b>الأدوات:</b> الفاس للحرت والزرع، والجردل للسقي (النمو بيبقى ضعف السرعة)، والمنجل للحصاد.</li>
+</ul>
+</section>
+
+<!-- ================================================================ 2 -->
+<section id="s2">
+<h2>2. الأدوات والبيئة</h2>
+<table>
+<tr><th>الحاجة</th><th>القيمة</th><th>ليه مهمة</th></tr>
+<tr><td>Unity</td><td><code>6000.6.3f1</code> (Unity 6)</td><td>بعض الأوامر القديمة اتلغت، زي <code>FindObjectOfType</code> و <code>AudioImporter.preloadAudioData</code></td></tr>
+<tr><td>Render Pipeline</td><td><b>URP</b></td><td>كل الخامات لازم تستخدم Shader <code>Universal Render Pipeline/Lit</code>، وإلا هتطلع بينك</td></tr>
+<tr><td>Input</td><td><code>activeInputHandler = 2</code> (Both)</td><td>النظام الجديد والقديم الاتنين شغالين، والكود بيدعمهم الاتنين</td></tr>
+<tr><td>UI</td><td>Legacy <code>UnityEngine.UI.Text</code></td><td>من غير TextMeshPro علشان مانحتاجش Import زيادة</td></tr>
+<tr><td>اللغة</td><td>C#</td><td>كل الكود جوه <code>namespace HappyFarm</code></td></tr>
+<tr><td>Platform</td><td>Windows 64-bit</td><td>الناتج النهائي <code>HappyFarm.exe</code></td></tr>
+</table>
+</section>
+
+<!-- ================================================================ 3 -->
+<section id="s3">
+<h2>3. مراحل بناء المشروع بالترتيب</h2>
+<ol>
+<li><b>الفحص:</b> قريت إعدادات المشروع (<code>ProjectVersion.txt</code> و <code>manifest.json</code> و <code>ProjectSettings.asset</code>) وعرفت الإصدار والـ URP ونظام الإدخال، ولقيت الموديلات الموجودة (اللاعب والبقرة والثعلب والخشب).</li>
+<li><b>التنظيم:</b> عملت فولدر <code>Assets/_Project</code> وحطيت فيه كل الشغل الجديد، علشان مالمسش حاجة من الأصلي.</li>
+<li><b>كتابة السكريبتات:</b> كل سكريبت مسؤول عن حاجة واحدة (Single Responsibility): الإدخال، والتفاعل، واللاعب، والزرع، والحيوانات، والثعلب، والليل والنهار، والمستويات، والواجهة.</li>
+<li><b>كتابة الـ Builder:</b> سكريبت Editor بيبني كل حاجة بضغطة واحدة: الخامات، والـ Prefabs، والمشهدين، والـ Build Settings.</li>
+<li><b>الاختبار:</b> بنيت المشروع من سطر الأوامر (Batch Mode)، وصوّرت المشاهد، وكتبت اختبار أوتوماتيك بيلعب اللعبة لوحده، ولعبت بإيدي.</li>
+<li><b>الإضافات التانية:</b> الصرخة بالصوت والبانر العربي، وحالة الهروب المقفولة للثعلب، ونظام الأدوات (فاس، وجردل، ومنجل) وحامل العدة.</li>
+<li><b>ملف الـ EXE:</b> سكريبت بيعمل Build لويندوز 64-bit.</li>
+</ol>
+</section>
+
+<!-- ================================================================ 4 -->
+<section id="s4">
+<h2>4. تنظيم الفولدرات</h2>
+<pre class="tree"><code>Assets/_Project/
+├── Scripts/        ← كود اللعبة (بيشتغل وانت بتلعب)
+│   ├── GameInput.cs           طبقة الإدخال
+│   ├── IInteractable.cs       Interface التفاعل + Registry
+│   ├── PlayerController.cs    اللاعب
+│   ├── CropPlot.cs            حوض الزرع
+│   ├── FarmTool.cs            الأدوات
+│   ├── CowController.cs       البقرة
+│   ├── ChickenController.cs   الفرخة
+│   ├── EggPickup.cs           البيض والمحصول اللي على الأرض
+│   ├── ThiefAI.cs             الثعلب (State Machine)
+│   ├── FarmGate.cs            البوابة
+│   ├── FarmArea.cs            حدود المزرعة ونقاط المسار
+│   ├── DayNightCycle.cs       الليل والنهار
+│   ├── LevelManager.cs        المستويات
+│   ├── GameManager.cs         حالة اللعبة
+│   ├── HUDController.cs       الواجهة أثناء اللعب
+│   ├── MainMenuUI.cs          القايمة الرئيسية
+│   ├── CameraFollow.cs        الكاميرا
+│   ├── ProceduralAnimator.cs  أنيميشن بالكود
+│   ├── AudioFX.cs             أصوات بالكود
+│   └── ArabicText.cs          تظبيط العربي
+├── Editor/         ← أدوات جوه Unity Editor بس (مش بتدخل اللعبة)
+│   ├── HappyFarmProjectBuilder.cs   البيلدر
+│   ├── HappyFarmSmokeTest.cs        الاختبار الأوتوماتيك
+│   └── HappyFarmWindowsBuild.cs     عمل الـ EXE
+├── Materials/  Prefabs/  Animations/  Settings/  UI/
+├── Audio/sankar_no_swiping.mp3
+└── Scenes/MainMenu.unity , GameScene.unity</code></pre>
+<div class="note">فولدر اسمه <code>Editor</code> له معنى خاص في Unity: أي كود جواه بيشتغل في المحرر بس، و<b>مش</b> بيدخل الـ EXE. علشان كده البيلدر والاختبار مكانهم هناك.</div>
+</section>
+
+<!-- ================================================================ 5 -->
+<section id="s5">
+<h2>5. كل حاجة اتجابت منين</h2>
+<h3>أ) حاجات كانت موجودة في المشروع (اتستخدمت ومااتمسحتش)</h3>
+<table>
+<tr><th>الحاجة</th><th>الملف</th></tr>
+<tr><td>اللاعب</td><td><code>dragon_fist_lee_sin.glb</code> (فيه أنيميشنز Idle01 و Run_Base)</td></tr>
+<tr><td>الثعلب</td><td><code>swiper_dora_the_explorer.glb</code></td></tr>
+<tr><td>البقرة</td><td><code>SK_Cow.fbx</code> و <code>A_Cow_Idle_01</code> و <code>A_Cow_Walk_01</code> و <code>A_Cow_Eating_01</code> والتكستشرز <code>T_Cow_B</code> و <code>T_Cow_N</code></td></tr>
+<tr><td>الخشب والعشب</td><td><code>Wood.mat</code> و <code>Grass.mat</code> (بتتستخدم لو الـ Shader بتاعها URP)</td></tr>
+</table>
+<p>البيلدر بيدوّر عليهم <b>بالاسم</b> مش بمسار ثابت، علشان لو حد نقلهم يفضل يلاقيهم:</p>
+<pre><code>static string FindAssetPath(string fileName, params string[] extensions)
+{
+    foreach (var guid in AssetDatabase.FindAssets(fileName, new[] { "Assets" }))
+    {
+        string p = AssetDatabase.GUIDToAssetPath(guid);
+        if (Path.GetFileNameWithoutExtension(p) != fileName) continue;   <span class="c">// لازم الاسم يطابق بالظبط</span>
+        string ext = Path.GetExtension(p).ToLowerInvariant();
+        if (extensions.Length == 0 || extensions.Contains(ext)) return p;
+    }
+    return null;   <span class="c">// مش موجود → يتعمل بديل من أشكال بسيطة (Fallback)</span>
+}</code></pre>
+
+<h3>ب) الصوت</h3>
+<p>ملف <code>sankar.mp3</code> اتنسخ لـ <code>Assets/_Project/Audio/sankar_no_swiping.mp3</code>. باقي الأصوات (حلب، وبيض، وإنذار، وفوز...) <b>مالهاش ملفات</b>، بتتولد بالرياضة في <code>AudioFX.cs</code>.</p>
+
+<h3>ج) الباقي معمول من Primitives</h3>
+<p>الفرخة، والبيضة، والحوض، والزرعة، والبوابة، وحامل العدة، والأدوات، والحظيرة، والصومعة، والشجر، والتبن، والبركة. كل دول معمولين من الأشكال الجاهزة في Unity (Cube، Sphere، Cylinder، Capsule، Plane، Quad). <b>مانزلتش أي حاجة من الـ Asset Store</b>، فمفيش مشاكل تراخيص.</p>
+<pre><code>static GameObject Prim(PrimitiveType t, string name, Transform parent, Vector3 pos, Vector3 scale,
+                       Material mat, bool keepCollider = false, Vector3? euler = null)
+{
+    var go = GameObject.CreatePrimitive(t);        <span class="c">// اعمل الشكل</span>
+    go.name = name;
+    go.transform.SetParent(parent, false);         <span class="c">// حطه جوه الأب</span>
+    go.transform.localPosition = pos;
+    go.transform.localScale = scale;
+    if (euler.HasValue) go.transform.localRotation = Quaternion.Euler(euler.Value);
+    if (mat != null) go.GetComponent&lt;Renderer&gt;().sharedMaterial = mat;
+    if (!keepCollider) Object.DestroyImmediate(go.GetComponent&lt;Collider&gt;());  <span class="c">// شيل التصادم لو مش محتاجه</span>
+    return go;
+}</code></pre>
+
+<h3>د) الخامات</h3>
+<pre><code>static Material Mat(string name, Color color, float smooth = 0.15f, Color? emission = null, Texture tex = null, Shader shader = null)
+{
+    string path = MatDir + "/" + name + ".mat";
+    var m = AssetDatabase.LoadAssetAtPath&lt;Material&gt;(path);
+    var sh = shader ?? Shader.Find("Universal Render Pipeline/Lit");
+    if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }  <span class="c">// احفظها كملف .mat</span>
+    m.SetColor("_BaseColor", color);          <span class="c">// اللون في URP</span>
+    m.SetFloat("_Smoothness", smooth);        <span class="c">// اللمعان</span>
+    if (tex != null) m.SetTexture("_BaseMap", tex);
+    if (emission.HasValue) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission.Value); } <span class="c">// توهج</span>
+    ...
+}
+m.soilDry  = Mat("M_SoilDry", new Color(0.48f,0.31f,0.17f), 0.05f);   <span class="c">// تراب ناشف</span>
+m.soilWet  = Mat("M_SoilWet", new Color(0.30f,0.19f,0.10f), 0.25f);   <span class="c">// تراب مسقي: أغمق</span>
+m.cow      = Mat("M_Cow_URP", Color.white, 0.15f, null, FindTexture("T_Cow_B")); <span class="c">// خامة URP بتكستشر البقرة الأصلي</span></code></pre>
+<div class="note">خامة البقرة الأصلية كانت لـ HDRP، فكانت هتطلع بينك في URP. علشان كده اتعملت خامة URP جديدة عليها نفس التكستشر والـ Normal Map.</div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section id="s6">
+<h2>6. الـ Builder (أهم فكرة في المشروع)</h2>
+<p><code>HappyFarmProjectBuilder.cs</code> سكريبت Editor بيضيف للقايمة <b>Tools → Happy Farm → Build Complete Project</b>. بيعمل <b>بالكود</b> كل اللي بنعمله بإيدينا في المحرر: <code>new GameObject()</code> و <code>AddComponent&lt;&gt;()</code>، ويملا خانات الـ Inspector، ويحفظ Prefabs ومشاهد.</p>
+<h3>ليه مابنيتش المشاهد بإيدي؟</h3>
+<ol>
+<li>ملفات <code>.unity</code> و <code>.prefab</code> مكتوبة بـ YAML، ولو اتعدلت يدوي بتبوظ بسهولة.</li>
+<li>ضغطة واحدة بتبني كل حاجة من الصفر، وأقدر أعيدها في أي وقت (Reproducible).</li>
+<li>كل المراجع (References) بتتربط في الكود، فمفيش خانة ممكن تتنسي فاضية.</li>
+</ol>
+<pre><code>[MenuItem("Tools/Happy Farm/Build Complete Project (MainMenu + GameScene)", priority = 0)]  <span class="c">// ← بيعمل الزرار في القايمة</span>
+public static void BuildFromMenu() { ... BuildAll(); ... }
+
+public static void BuildAll()
+{
+    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); <span class="c">// 1. Unity يشوف الملفات الجديدة (الصوت)</span>
+    EnsureFolders();                    <span class="c">// 2. الفولدرات</span>
+    LoadUIResources();                  <span class="c">// 3. الخط وصورة الدايرة</span>
+    var mats = BuildMaterials();        <span class="c">// 4. الخامات</span>
+    var prefabs = BuildPrefabs(mats);   <span class="c">// 5. البيضة، والفرخة، والحوض، والسور، والبقرة</span>
+    BuildMainMenuScene();               <span class="c">// 6. مشهد القايمة</span>
+    BuildGameScene(mats, prefabs);      <span class="c">// 7. مشهد اللعبة</span>
+    EditorBuildSettings.scenes = new[] {
+        new EditorBuildSettingsScene(MainMenuPath, true),   <span class="c">// Index 0</span>
+        new EditorBuildSettingsScene(GameScenePath, true) };<span class="c">// Index 1</span>
+    AssetDatabase.SaveAssets();
+    EditorSceneManager.OpenScene(MainMenuPath);
+}</code></pre>
+<p><b>حفظ الـ Prefab</b> (القالب اللي بنعمل منه نسخ كتير):</p>
+<pre><code>if (keepInScene) PrefabUtility.SaveAsPrefabAssetAndConnect(go, path, InteractionMode.AutomatedAction); <span class="c">// احفظه وسيبه في المشهد</span>
+else { PrefabUtility.SaveAsPrefabAsset(go, path); Object.DestroyImmediate(go); }                       <span class="c">// احفظه وامسحه</span></code></pre>
+<p>نفس البيلدر يقدر يشتغل من سطر الأوامر من غير ما تفتح Unity:</p>
+<pre><code>Unity.exe -batchmode -quit -projectPath D:\happyfarm\Project -executeMethod HappyFarm.EditorTools.HappyFarmProjectBuilder.BuildFromCommandLine</code></pre>
+</section>
+
+<!-- ================================================================ 7 -->
+<section id="s7">
+<h2>7. شكل مشهد اللعبة (Hierarchy)</h2>
+<p>في Unity، أي حاجة في المشهد هي <b>GameObject</b> وعليها <b>Components</b>. الـ Transform بيحدد المكان، والـ Renderer هو الشكل، والـ Collider هو التصادم، وسكريبتاتي هي المنطق.</p>
+<pre class="tree"><code>GameScene
+├── Sun (Directional Light)     ← الشمس
+├── Moon (Night Fill Light)     ← القمر (بيولع بالليل)
+├── GameSystems                 ← GameManager + LevelManager + DayNightCycle + AudioFX + FarmArea
+├── Environment                 ← Ground, FarmGrass, CropField, Paths, Decor, ToolRack
+├── Fence                       ← FenceLines + FarmGate
+├── WorldBounds                 ← 4 حيطان مخفية حوالين العالم
+├── ThiefRoute                  ← GateOutside, GateInside, ThiefSpawn, ThiefEscape
+├── CropPlots                   ← CropPlot_1 ... CropPlot_8
+├── Animals                     ← Cow_1..3 , Chicken_1..4
+├── Actors                      ← Player , Thief
+├── Main Camera                 ← CameraFollow
+├── Global Volume               ← Post Processing
+├── HUDCanvas                   ← HUDController
+└── EventSystem                 ← علشان الزراير تستقبل الضغط</code></pre>
+</section>
+
+<!-- ================================================================ 8 -->
+<section id="s8">
+<h2>8. GameSystems: مخ اللعبة</h2>
+<pre><code>var systems = new GameObject("GameSystems");
+var gm = systems.AddComponent&lt;GameManager&gt;();
+var lm = systems.AddComponent&lt;LevelManager&gt;();
+var dn = systems.AddComponent&lt;DayNightCycle&gt;(); dn.sun = sun; dn.moon = moon;  <span class="c">// ربط المراجع بالكود</span>
+systems.AddComponent&lt;AudioSource&gt;(); systems.AddComponent&lt;AudioFX&gt;();
+var area = systems.AddComponent&lt;FarmArea&gt;();
+area.min = new Vector2(-14f, -10f); area.max = new Vector2(14f, 10f);</code></pre>
+
+<h3>8.1 GameManager.cs: حالة اللعبة</h3>
+<pre><code>public enum GameState { Playing, Paused, Victory, GameOver }
+public static GameManager Instance { get; private set; }     <span class="c">// ← Singleton</span>
+void Awake() { Instance = this; Time.timeScale = 1f; }
+
+public void Pause()
+{
+    if (State != GameState.Playing) return;
+    State = GameState.Paused;
+    Time.timeScale = 0f;              <span class="c">// الوقت وقف، فكل Time.deltaTime = 0</span>
+    HUDController.Instance.ShowPause(true);
+}
+
+public void RegisterStolen(ItemType type)
+{
+    StolenCount++;
+    if (StolenCount &gt;= maxStolen) GameOver("The fox escaped with 5 stolen items!");  <span class="c">// maxStolen = 5</span>
+}
+
+public void Restart()      { Time.timeScale = 1f; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }
+public void GoToMainMenu() { Time.timeScale = 1f; SceneManager.LoadScene("MainMenu"); }</code></pre>
+<div class="q"><b>سؤال:</b> لو الوقت واقف، إزاي القايمة والكاميرا شغالين؟<br><b>إجابة:</b> بيستخدموا <code>Time.unscaledDeltaTime</code>، وده مش بيتأثر بالـ timeScale.</div>
+
+<h3>8.2 LevelManager.cs: المستويات</h3>
+<pre><code>public LevelGoal[] levels = {
+    new LevelGoal("Beginner Farmer", 3, 2, 1, 0),   <span class="c">// محاصيل، بيض، لبن، مطاردات</span>
+    new LevelGoal("Farm Guardian",   5, 3, 2, 1),
+    new LevelGoal("Master Farmer",   6, 4, 3, 2),
+};
+public void RegisterHarvest() { Crops++;  Check(); }   <span class="c">// CropPlot بينادي دي</span>
+public void RegisterEgg()     { Eggs++;   Check(); }   <span class="c">// EggPickup</span>
+public void RegisterMilk()    { Milk++;   Check(); }   <span class="c">// CowController</span>
+public void RegisterChase()   { Chases++; Check(); }   <span class="c">// ThiefAI</span>
+
+private void Check()
+{
+    if (!(CropsDone &amp;&amp; EggsDone &amp;&amp; MilkDone &amp;&amp; ChasesDone)) return;
+    if (LevelIndex &gt;= levels.Length - 1) { GameManager.Instance.Victory(); return; }  <span class="c">// آخر مستوى = فوز</span>
+    if (LevelIndex == 0) { GrowthMultiplier = 1.4f; Player.RestoreFullHealth(); }    <span class="c">// مكافأة Level 1</span>
+    else { HealAmount = 35; ThiefSpeedMultiplier = 1.25f; }                           <span class="c">// مكافأة Level 2 (والثعلب بيسرع)</span>
+    LevelIndex++;
+    Crops = Eggs = Milk = Chases = 0;
+    HUDController.Instance.ShowBanner("LEVEL UP!", ...);
+}</code></pre>
+<p>قايمة المهام اللي على الشاشة بتستخدم <b>Rich Text</b> (<code>&lt;color=#7CFF7C&gt;</code>) علشان المهمة اللي خلصت تبقى خضرا.</p>
+
+<h3>8.3 DayNightCycle.cs: الليل والنهار</h3>
+<pre><code>public float dayDuration = 120f, nightDuration = 70f;
+public event Action OnNightStarted;     <span class="c">// ← Events</span>
+public event Action OnDayStarted;
+
+void Update()
+{
+    phaseTimer += Time.deltaTime;
+    if (phaseTimer &gt;= (IsNight ? nightDuration : dayDuration)) SkipPhase();
+    blend = Mathf.MoveTowards(blend, IsNight ? 1f : 0f, Time.deltaTime / transitionSeconds); <span class="c">// انتقال في 3 ثواني</span>
+    Apply(blend);
+}
+public void SkipPhase()
+{
+    phaseTimer = 0f; IsNight = !IsNight;
+    if (IsNight) OnNightStarted?.Invoke();          <span class="c">// بلّغ كل المشتركين (الثعلب، و GameManager)</span>
+    else { DayNumber++; OnDayStarted?.Invoke(); }
+}
+private void Apply(float t)
+{
+    float s = Mathf.SmoothStep(0f, 1f, t);
+    sun.color     = Color.Lerp(dayLightColor, nightLightColor, s);   <span class="c">// أصفر → أزرق</span>
+    sun.intensity = Mathf.Lerp(1.25f, 0.25f, s);
+    sun.transform.rotation = Quaternion.Slerp(dayRot, nightRot, s);
+    RenderSettings.ambientLight = Color.Lerp(dayAmbient, nightAmbient, s);
+    skyInstance.SetFloat("_Exposure", Mathf.Lerp(1.3f, 0.12f, s));   <span class="c">// السما بتغمق</span>
+}</code></pre>
+<div class="note"><b>Lerp(a, b, t):</b> لو t=0 النتيجة a، ولو t=1 النتيجة b، والقيم اللي بينهم خليط. دي أساس كل حركة ناعمة في المشروع.<br><b>?.Invoke():</b> نادي المشتركين لو موجودين، ولو مفيش حد مشترك مايحصلش Crash.</div>
+
+<h3>8.4 FarmArea.cs: خريطة المزرعة (بديل الـ NavMesh)</h3>
+<pre><code>public Vector2 min = new Vector2(-14f, -10f), max = new Vector2(14f, 10f);
+public Rect cowZone, chickenZone;
+public Transform gateOutsidePoint, gateInsidePoint, thiefSpawnPoint, thiefEscapePoint;
+
+public bool IsInside(Vector3 p, float margin = 0f)
+    =&gt; p.x &gt; min.x + margin &amp;&amp; p.x &lt; max.x - margin &amp;&amp; p.z &gt; min.y + margin &amp;&amp; p.z &lt; max.y - margin;
+public Vector3 ClampInside(Vector3 p, float margin)        <span class="c">// لو خرج، رجّعه جوه</span>
+{ p.x = Mathf.Clamp(p.x, min.x+margin, max.x-margin); p.z = Mathf.Clamp(p.z, min.y+margin, max.y-margin); return p; }
+public static Vector3 RandomPointIn(Rect r)
+    =&gt; new Vector3(Random.Range(r.xMin, r.xMax), 0f, Random.Range(r.yMin, r.yMax));</code></pre>
+
+<h3>8.5 AudioFX.cs: أصوات من غير ملفات</h3>
+<pre><code>public enum Sfx { Collect, Plant, Moo, Cluck, Gate, Swing, Hit, Hurt, Heal, Steal, Bang, Alarm, LevelUp, Victory, Lose }
+public void Play(Sfx s)
+{
+    if (!clips.TryGetValue(s, out var clip)) { clip = Build(s); clips[s] = clip; }  <span class="c">// اعمله أول مرة واحفظه (Cache)</span>
+    source.PlayOneShot(clip, volume);
+}
+case Sfx.Moo: return Sweep(s, 180f, 120f, 0.7f, 0.6f, Wave.Saw);   <span class="c">// تردد بينزل من 180 لـ 120 هرتز</span></code></pre>
+<p>جوه الكلاس بيتعمل <code>AudioClip.Create</code> وبعدين <code>SetData(samples)</code>، والعينات بتتحسب بمعادلات Sine و Square و Saw. ده اسمه <b>Procedural Audio</b>.</p>
+</section>
+
+<!-- ================================================================ 9 -->
+<section id="s9">
+<h2>9. البيئة والسور والبوابة</h2>
+<h3>9.1 الأرض والديكور</h3>
+<pre><code>Prim(PrimitiveType.Plane, "Ground", env, Vector3.zero, new Vector3(10,1,10), m.grass, true);   <span class="c">// 100×100 متر بـ Collider</span>
+Prim(PrimitiveType.Cube, "CropField", env, new Vector3(-7.6f,0.02f,3.6f), new Vector3(11.4f,0.03f,6.6f), m.dirt);</code></pre>
+<ul>
+<li><b>الحظيرة:</b> مكعب أحمر، وسقف من مكعبين مايلين ±32°، وباب عليه X أبيض.</li>
+<li><b>الصومعة:</b> أسطوانة وفوقها كرة. <b>التبن:</b> أسطوانات نايمة. <b>البركة:</b> أسطوانة مفلطحة.</li>
+<li><b>اليافطة:</b> <code>TextMesh</code> مكتوب عليه "HAPPY FARM".</li>
+<li><b>الشجر:</b> 26 شجرة في دايرة حوالين المزرعة:</li>
+</ul>
+<pre><code>var rnd = new System.Random(7);            <span class="c">// Seed ثابت = الشجر في نفس المكان كل مرة</span>
+for (int i = 0; i &lt; 26; i++) {
+    float ang = i / 26f * Mathf.PI * 2f;
+    float rad = 26f + (float)rnd.NextDouble() * 12f;
+    Vector3 pos = new Vector3(Mathf.Cos(ang)*rad*1.2f, 0, Mathf.Sin(ang)*rad);
+    if (Mathf.Abs(pos.x) &lt; 16f &amp;&amp; pos.z &lt; -14f &amp;&amp; pos.z &gt; -34f) continue;  <span class="c">// سيب طريق الثعلب فاضي</span>
+    <span class="c">// جذع (أسطوانة) + كرتين خضر</span>
+}</code></pre>
+
+<h3>9.2 السور</h3>
+<pre><code>int n = Mathf.CeilToInt(len / 2.5f);                                       <span class="c">// كام قطعة طول كل واحدة 2.5م</span>
+Quaternion rot = Quaternion.FromToRotation(Vector3.right, d.normalized);   <span class="c">// لف القطع في اتجاه الضلع</span>
+for (int i = 0; i &lt; n; i++) { var s = PrefabUtility.InstantiatePrefab(section); s.position = a + dir*seg*i; s.rotation = rot; }
+bc.size = new Vector3(len + 0.2f, 2.4f, 0.5f);                             <span class="c">// Collider واحد للضلع كله</span></code></pre>
+<p>الضلع الجنوبي متقسم نصين، والفتحة في النص (x من -1.5 لـ 1.5) هي مكان البوابة. وفيه 4 حيطان مخفية (<code>WorldBounds</code>) علشان اللاعب مايقعش برة الخريطة.</p>
+
+<h3>9.3 البوابة</h3>
+<pre class="tree"><code>FarmGate (FarmGate.cs)
+├── HingePost, LatchPost, ArchBeam   ← ثابتين
+├── Hinge                             ← ده اللي بيلف (Pivot على العمود)
+│   └── Panel (BoxCollider): StileL, StileR, Rail0..2, Brace, Latch
+└── InteractPoint                     ← نص الفتحة</code></pre>
+<pre><code>void Update()
+{
+    float target = IsOpen ? openAngle : 0f;     <span class="c">// 100° أو 0</span>
+    currentAngle = Mathf.Lerp(currentAngle, target, 1f - Mathf.Exp(-swingSpeed * Time.deltaTime));
+    hinge.localRotation = closedRotation * Quaternion.Euler(0f, currentAngle, 0f);
+}
+public bool CanInteract(PlayerController p) =&gt; !BeingForced;  <span class="c">// مينفعش تقفلها والثعلب بيكسرها</span>
+public void Interact(PlayerController p) { Toggle(); }</code></pre>
+<div class="note"><code>1 - Exp(-k·dt)</code> طريقة Lerp ماتتأثرش بالـ Frame Rate: البوابة بتتحرك بنفس السرعة على 30 FPS أو 144 FPS.</div>
+
+<h3>9.4 نقاط مسار الثعلب</h3>
+<pre><code>area.gateOutsidePoint = Empty("GateOutside", route, new Vector3(0, 0, -12.5f)).transform;
+area.gateInsidePoint  = Empty("GateInside",  route, new Vector3(0, 0, -8.2f)).transform;
+area.thiefSpawnPoint  = Empty("ThiefSpawn",  route, new Vector3(-12, 0, -26)).transform;
+area.thiefEscapePoint = Empty("ThiefEscape", route, new Vector3(12, 0, -26)).transform;</code></pre>
+<p>دي Empty GameObjects، يعني نقط من غير شكل، والثعلب بيمشي بينها. ده اسمه <b>Waypoint Navigation</b>.</p>
+</section>
+
+<!-- ================================================================ 10 -->
+<section id="s10">
+<h2>10. IInteractable: نظام التفاعل (أهم مفهوم)</h2>
+<pre><code>public interface IInteractable
+{
+    Transform InteractTransform { get; }     <span class="c">// مكان العنصر</span>
+    bool CanInteract(PlayerController p);   <span class="c">// ينفع أضغط E دلوقتي؟</span>
+    string GetPrompt(PlayerController p);   <span class="c">// النص اللي يظهر</span>
+    void Interact(PlayerController p);      <span class="c">// اللي يحصل</span>
+}</code></pre>
+<p>اللي بيطبقوه: <code>CropPlot</code> و <code>CowController</code> و <code>EggPickup</code> و <code>FarmGate</code> و <code>FarmTool</code>.</p>
+<pre><code>public static class InteractableRegistry
+{
+    public static readonly List&lt;IInteractable&gt; All = new List&lt;IInteractable&gt;();
+    public static void Register(IInteractable i)   { if (!All.Contains(i)) All.Add(i); }
+    public static void Unregister(IInteractable i) { All.Remove(i); }
+
+    public static IInteractable FindBest(Vector3 pos, float radius, PlayerController player)
+    {
+        for (int i = All.Count - 1; i &gt;= 0; i--)                 <span class="c">// من الآخر علشان أقدر أمسح وأنا بلف</span>
+        {
+            var it = All[i];
+            if ((it as Object) == null) { All.RemoveAt(i); continue; }   <span class="c">// Object اتمسح</span>
+            Vector3 d = it.InteractTransform.position - pos; d.y = 0f;
+            float dist = d.magnitude;
+            if (dist &gt; radius) continue;                                  <span class="c">// أبعد من 2.4م</span>
+            float score = dist + (it.CanInteract(player) ? 0f : 100f);    <span class="c">// اللي ينفع يتعمل له أولوية</span>
+            if (score &lt; bestScore) { bestScore = score; best = it; }
+        }
+        return best;
+    }
+}
+<span class="c">// كل عنصر بيسجّل نفسه:</span>
+void OnEnable()  { InteractableRegistry.Register(this); }
+void OnDisable() { InteractableRegistry.Unregister(this); }</code></pre>
+<div class="q"><b>في المناقشة قول:</b> "ده Polymorphism. اللاعب بيقول <code>CurrentInteractable.Interact(this)</code> من غير ما يعرف نوع العنصر، وكل كلاس بينفذها بطريقته. ولو عايز أضيف عنصر جديد هطبق الـ Interface بس، ومش هلمس كود اللاعب (Open/Closed Principle)."</div>
+</section>
+
+<!-- ================================================================ 11 -->
+<section id="s11">
+<h2>11. الأحواض والأدوات</h2>
+<h3>11.1 بناء الحوض (Prefab)</h3>
+<pre class="tree"><code>CropPlot (CropPlot.cs)
+├── Soil          ← مكعب 2×0.16×2 (لونه بيتغير: ناشف / محروت / مسقي)
+├── Furrow0..2    ← 3 خطوط
+├── Plant         ← بيكبر بالـ Scale: Leaf0..3, Fruit, Stem
+├── ReadyMarker   ← نجمة ذهبية بتلف لما الزرعة تستوي
+└── WaterDrops    ← Particle System</code></pre>
+<pre><code>for (int r = 0; r &lt; 2; r++) for (int c = 0; c &lt; 4; c++) {          <span class="c">// 8 أحواض (شبكة 4×2)</span>
+    var plot = PrefabUtility.InstantiatePrefab(p.cropPlot, crops);
+    plot.transform.position = new Vector3(-11.5f + c*2.6f, 0f, 2f + r*3.0f);
+}</code></pre>
+
+<h3>11.2 CropPlot.cs: State Machine</h3>
+<pre><code>public enum CropState { Empty, Growing, ReadyToHarvest }
+
+void Update()
+{
+    if (State == CropState.Growing)
+    {
+        float mult = LevelManager.Instance.GrowthMultiplier;   <span class="c">// 1 أو 1.4</span>
+        if (Watered) mult *= waterGrowthMultiplier;           <span class="c">// ×2</span>
+        Progress += Time.deltaTime * mult / baseGrowTime;     <span class="c">// baseGrowTime = 18 ثانية</span>
+        if (Progress &gt;= 1f) { State = CropState.ReadyToHarvest; ApplyState(); }
+    }
+    if (State == CropState.Growing) s = Mathf.Lerp(0.15f, 0.85f, Mathf.SmoothStep(0, 1, Progress));
+    else if (State == CropState.ReadyToHarvest) s = 1f + Mathf.Sin(Time.time*3f)*0.04f;   <span class="c">// بتنبض</span>
+    plant.localScale = plantFullScale * s;
+}
+
+public bool CanInteract(PlayerController player)
+{
+    switch (State) {
+        case CropState.Empty:   return Tool(player) == ToolType.Hoe;                         <span class="c">// فاضي → فاس</span>
+        case CropState.Growing: return Tool(player) == ToolType.WateringBucket &amp;&amp; !Watered; <span class="c">// بيكبر → جردل</span>
+        default:                return Tool(player) == ToolType.Sickle;                      <span class="c">// مستوي → منجل</span>
+    }
+}
+<span class="c">// النصوص: "Press [E] to Dig &amp; Plant" / "Need Hoe from Tool Rack!" / "Press [E] to Water Crop (2x Speed)" / "Press [E] to Harvest"</span>
+
+public bool Water()
+{
+    if (State != CropState.Growing || Watered) return false;
+    Watered = true; ApplyState(); waterParticles.Play();     <span class="c">// تراب أغمق + قطرات</span>
+    return true;
+}</code></pre>
+<p><b>الحسبة:</b> من غير مية 18 ثانية، وبالمية 9 ثواني، وبالمية ومكافأة Level 1 حوالي 6.4 ثانية.</p>
+<p><code>ReservedByThief</code> علامة إن الثعلب "حاجز" الحوض ده. و<code>static List&lt;CropPlot&gt; All</code> قايمة بكل الأحواض، علشان الثعلب يلف عليها من غير ما يدوّر في المشهد.</p>
+
+<h3>11.3 حامل العدة والأدوات</h3>
+<p>الحامل اتبنى جنب أرض الزرع عند (-7.6, 0, -1.3): قاعدة، وعمودين، وعارضتين، و3 مسامير، ونص "TOOLS"، و BoxCollider.</p>
+<ul>
+<li><b>الفاس:</b> أسطوانة خشب للإيد، ومكعب معدن للسلاح.</li>
+<li><b>الجردل:</b> أسطوانة جسم، وحافة، وإيد من 3 مكعبات، وبزبوز مايل 55°.</li>
+<li><b>المنجل:</b> إيد، و7 مكعبات صغيرة متحطين على قوس دايرة بيعملوا النصل المعووج:</li>
+</ul>
+<pre><code>for (int i = 0; i &lt; 7; i++) {
+    float a = Mathf.Lerp(180f, 15f, i / 6f) * Mathf.Deg2Rad;
+    var pt = new Vector3(c.x + Mathf.Cos(a)*r, c.y + Mathf.Sin(a)*r, 0);   <span class="c">// نقطة على الدايرة</span>
+    Prim(PrimitiveType.Cube, "Blade"+i, sickleM, pt, ..., new Vector3(0, 0, a*Mathf.Rad2Deg + 90f));
+}</code></pre>
+
+<h3>11.4 FarmTool.cs</h3>
+<pre><code>public enum ToolType { None, Hoe, WateringBucket, Sickle }
+
+public bool CanInteract(PlayerController p) =&gt; !IsHeld;
+public void Interact(PlayerController p) { if (!IsHeld) p.EquipTool(this); }
+
+public void AttachTo(Transform holdPoint)            <span class="c">// في إيد اللاعب</span>
+{
+    IsHeld = true;
+    visual.SetParent(holdPoint, false);               <span class="c">// ← السر كله: تغيير الأب</span>
+    visual.localPosition = heldOffset;
+    visual.localRotation = Quaternion.Euler(heldEuler);
+}
+public void ReturnToSlot()                           <span class="c">// رجوع للحامل</span>
+{
+    IsHeld = false;
+    visual.SetParent(slot, false);
+    visual.localPosition = Vector3.zero; visual.localRotation = Quaternion.identity;
+}</code></pre>
+<div class="q"><b>سؤال:</b> إزاي الأداة بتمشي مع اللاعب؟<br><b>إجابة:</b> بـ <code>SetParent</code>. لما الأداة تبقى Child لـ <code>ToolHoldPoint</code> (اللي هو Child للاعب)، أي حركة للاعب بتحركها معاه. ده Transform Hierarchy.</div>
+</section>
+
+<!-- ================================================================ 12 -->
+<section id="s12">
+<h2>12. الحيوانات والبيض</h2>
+<h3>12.1 البقرة: البناء</h3>
+<pre><code><span class="c">// تحديد الاتجاه أوتوماتيك: البقرة أطول في اتجاه بصّتها</span>
+if (TryGetBounds(probe, out var pb) &amp;&amp; pb.size.x &gt; pb.size.z * 1.15f) yaw = -90f;
+var holder = InstantiateNormalized(cowPath, vis.transform, 1.55f, yaw, out var inst);   <span class="c">// طولها 1.55م</span>
+var idle = ClipsAt(FindAssetPath("A_Cow_Idle_01", ".fbx")).FirstOrDefault();
+var walk = ClipsAt(FindAssetPath("A_Cow_Walk_01", ".fbx")).FirstOrDefault();
+var eat  = ClipsAt(FindAssetPath("A_Cow_Eating_01", ".fbx")).FirstOrDefault();
+anim = SetupAnimator(inst, "Cow", idle, walk, eat);                                       <span class="c">// AnimatorController</span>
+<span class="c">// + إزازة لبن طايرة (أسطوانات) + BoxCollider + CowController</span>
+<span class="c">// ولو الموديل مش موجود: بقرة بديلة من مكعبات</span></code></pre>
+
+<h3>12.2 CowController.cs</h3>
+<pre><code>public bool MilkReady =&gt; milkTimer &lt;= 0f;
+void Update()
+{
+    if (milkTimer &gt; 0f) milkTimer -= dt;
+    milkReadyIndicator.SetActive(MilkReady);
+    Wander(dt);
+    animator.SetBool(IsMovingHash, moving);           <span class="c">// Idle ↔ Walk</span>
+}
+private void Wander(float dt)
+{
+    if (وصلت) { idleTimer -= dt; if (idleTimer &lt;= 0f) target = FarmArea.RandomPointIn(area.cowZone); return; }
+    transform.rotation = Quaternion.RotateTowards(transform.rotation, look, turnSpeed*dt);
+    if (Quaternion.Angle(transform.rotation, look) &lt; 35f)            <span class="c">// امشي بس وانت باصص للهدف</span>
+        transform.position = area.ClampInside(transform.position + transform.forward*walkSpeed*dt, 1.2f);
+}
+public void Interact(PlayerController player)
+{
+    milkTimer = milkCooldown;              <span class="c">// 15 ثانية</span>
+    animator.SetTrigger(InteractHash);     <span class="c">// أنيميشن الأكل</span>
+    player.AddItem(ItemType.Milk, 1);
+    LevelManager.Instance.RegisterMilk();
+    AudioFX.Instance.Play(AudioFX.Sfx.Moo);
+}</code></pre>
+<p><code>Animator.StringToHash("IsMoving")</code> بيحوّل الاسم لرقم مرة واحدة بس، فالمقارنة بعد كده أسرع.</p>
+
+<h3>12.3 الفرخة</h3>
+<p>12 Primitive: جسم، وراس، ومنقار، وعرف، وغبغب، وعينين، وجناحين، وديل، ورجلين. ومعاها <code>ProceduralAnimator</code> (مشي سريع).</p>
+<pre><code>layTimer -= dt;
+if (layTimer &lt;= 0f) { layTimer = Random.Range(10f, 18f); TryLayEgg(); }
+
+private void TryLayEgg()
+{
+    if (EggPickup.ActiveCount &gt;= maxActiveEggs) return;            <span class="c">// الحد الأقصى 6 بيضات</span>
+    Vector3 pos = transform.position - transform.forward * 0.35f;   <span class="c">// ورا الفرخة</span>
+    Instantiate(eggPrefab, pos, Quaternion.Euler(0, Random.Range(0, 360), 0));  <span class="c">// نسخة وقت اللعب</span>
+    AudioFX.Instance.Play(AudioFX.Sfx.Cluck);
+}</code></pre>
+
+<h3>12.4 EggPickup.cs</h3>
+<pre><code>public enum ItemType { Crop, Egg, Milk }
+void Update()   <span class="c">// البيضة بتطلع بـ Pop</span>
+{
+    spawnT = Mathf.Min(1f, spawnT + Time.deltaTime*2.5f);
+    float pop = spawnT &lt; 1f ? Mathf.Sin(spawnT*Mathf.PI)*0.4f + spawnT : 1f;
+    visual.localScale = baseScale * pop;
+}
+public void Interact(PlayerController p)
+{
+    p.AddItem(itemType, 1);
+    if (itemType == ItemType.Egg) LevelManager.Instance.RegisterEgg();
+    Destroy(gameObject);
+}</code></pre>
+<p>نفس السكريبت بيشتغل للمحصول اللي الثعلب بيوقعه (Prefab <code>DroppedCrop</code>، و <code>itemType = Crop</code>). ده Code Reuse.</p>
+</section>
+
+<!-- ================================================================ 13 -->
+<section id="s13">
+<h2>13. اللاعب</h2>
+<h3>13.1 البناء</h3>
+<pre class="tree"><code>Player (Tag=Player, CharacterController, PlayerController)
+├── Visual (ProceduralAnimator)
+│   └── Model ← dragon_fist_lee_sin (Animator + AC_Player)
+├── HealFX, HitFX        ← Particles
+├── ToolHoldPoint (0.42, 0.95, 0.28)  ← الإيد اليمين
+└── ShoutAudio           ← AudioSource 2D, clip = sankar_no_swiping</code></pre>
+<pre><code>InstantiateNormalized(path, vis.transform, 1.8f, ...);       <span class="c">// طول 1.8م</span>
+anim = SetupAnimator(inst, "Player",
+    Pick(clips, "idle01", "idle"),
+    Pick(clips, "run_base", "run", "walk", "move"),
+    Pick(clips, "interact", "attack", "punch"));
+var cc = root.AddComponent&lt;CharacterController&gt;();
+cc.height = 1.8f; cc.radius = 0.4f; cc.center = new Vector3(0, 0.9f, 0);</code></pre>
+
+<h3>13.2 الحركة</h3>
+<pre><code>Vector2 input = GameInput.Move();
+Vector3 f = cameraTransform.forward; f.y = 0; f.Normalize();   <span class="c">// قدام الكاميرا على الأرض</span>
+Vector3 r = cameraTransform.right;   r.y = 0; r.Normalize();
+move = f * input.y + r * input.x;                              <span class="c">// W = لقدام بالنسبة للكاميرا</span>
+transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(move), 720f*dt);
+verticalVel = cc.isGrounded ? -2f : verticalVel + gravity*dt;  <span class="c">// جاذبية</span>
+cc.Move((move*moveSpeed + Vector3.up*verticalVel) * dt);       <span class="c">// التصادم مع السور تلقائي</span></code></pre>
+<div class="q"><b>ليه CharacterController مش Rigidbody؟</b> بيقف عند الحيطان لوحده، ومفيش فيزيا بتزق اللاعب أو تقلبه، والحركة مضبوطة بالكود 100%.</div>
+
+<h3>13.3 التفاعل والأدوات</h3>
+<pre><code>CurrentInteractable = InteractableRegistry.FindBest(transform.position, interactRadius, this);
+if (GameInput.InteractDown() &amp;&amp; CurrentInteractable != null &amp;&amp; CurrentInteractable.CanInteract(this))
+    CurrentInteractable.Interact(this);
+if (GameInput.AttackDown()) TryShout();          <span class="c">// F</span>
+if (GameInput.EatDown()) TryEat();               <span class="c">// Q</span>
+if (GameInput.ReturnToolDown()) ReturnTool(true);<span class="c">// G</span>
+
+public void EquipTool(FarmTool tool)
+{
+    if (HeldTool != null) HeldTool.ReturnToSlot();   <span class="c">// القديمة ترجع مكانها أوتوماتيك</span>
+    HeldTool = tool;
+    tool.AttachTo(toolHoldPoint);
+}</code></pre>
+<h4>أنيميشن الأداة (من غير Animator)</h4>
+<pre><code>void LateUpdate()
+{
+    if (toolUseT &lt; 1f) {
+        toolUseT += Time.deltaTime / 0.55f;
+        float k = Mathf.Sin(toolUseT * Mathf.PI);              <span class="c">// 0 → 1 → 0</span>
+        Quaternion use = toolUseType == ToolType.WateringBucket
+            ? Quaternion.Euler(0, 0, -80f * k)                 <span class="c">// الجردل بيصب</span>
+            : Quaternion.Euler(95f * k, 0, ...);               <span class="c">// الفاس والمنجل بيضربوا</span>
+        toolHoldPoint.localRotation = holdBaseRot * use;
+    }
+}</code></pre>
+
+<h3>13.4 الصرخة "سنكر لا تسرق!"</h3>
+<pre><code>private void TryShout()
+{
+    if (attackTimer &gt; 0f) return;                                  <span class="c">// Cooldown</span>
+    var thief = ThiefAI.Instance;
+    if (thief == null || !thief.CanBeShouted) return;
+    if (thief.HorizontalDistance(transform.position) &gt; shoutRange) <span class="c">// أبعد من 12م</span>
+    {
+        HUDController.Instance.ShowToast("Get closer to the Fox and press [F]!");
+        return;                                                     <span class="c">// من غير ما يستهلك الـ Cooldown</span>
+    }
+    attackTimer = attackCooldown;
+    transform.rotation = Quaternion.LookRotation(اتجاه_الثعلب);
+    procAnim.Lunge();
+    shoutSource.Play();                                            <span class="c">// الصوت 2D بأعلى صوت</span>
+    HUDController.Instance.ShowShout("سنكر لا تسرق!", "Swiper, no swiping!");
+    thief.ShoutedAt(transform.position);                           <span class="c">// الثعلب يهرب</span>
+}</code></pre>
+<p><b>تحميل الصوت في البيلدر:</b></p>
+<pre><code>var clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;("Assets/_Project/Audio/sankar_no_swiping.mp3");
+var s = importer.defaultSampleSettings;
+s.loadType = AudioClipLoadType.DecompressOnLoad;   <span class="c">// يشتغل فورًا من غير تأخير</span>
+s.preloadAudioData = true;
+importer.defaultSampleSettings = s; importer.SaveAndReimport();
+src.spatialBlend = 0f;   <span class="c">// 2D = نفس الصوت مهما كانت المسافة</span>
+src.volume = 1f;</code></pre>
+
+<h3>13.5 الأكل والضرر</h3>
+<pre><code>if (Crops &gt; 0) { Crops--; ... } else if (Eggs &gt; 0) { ... } else if (Milk &gt; 0) { ... }  <span class="c">// الأولوية</span>
+Heal(LevelManager.Instance.HealAmount);    <span class="c">// 25 أو 35</span>
+
+public void TakeDamage(int amount, Vector3 from)
+{
+    HP = Mathf.Max(0, HP - amount);
+    procAnim.Flash(Color.red, 0.45f);                              <span class="c">// اللاعب يحمر</span>
+    HUDController.Instance.FlashDamage();                          <span class="c">// الشاشة تحمر</span>
+    cc.Move((transform.position - from).normalized * 0.6f);        <span class="c">// يترد لورا</span>
+    if (HP &lt;= 0) GameManager.Instance.GameOver("...");
+}</code></pre>
+
+<h3>13.6 GameInput.cs: طبقة الإدخال</h3>
+<pre><code>public static bool InteractDown()
+{
+#if ENABLE_INPUT_SYSTEM                               <span class="c">// النظام الجديد</span>
+    var k = Keyboard.current;
+    if (k != null &amp;&amp; k.eKey.wasPressedThisFrame) return true;
+    var g = Gamepad.current;
+    return g != null &amp;&amp; g.buttonSouth.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER                     <span class="c">// النظام القديم</span>
+    return Input.GetKeyDown(KeyCode.E);
+#endif
+}</code></pre>
+<p><code>#if</code> اسمها <b>Preprocessor Directive</b>: الكومبايلر بيختار الكود المناسب قبل الترجمة. فالكود شغال على النظامين، ومع الـ Gamepad كمان.</p>
+</section>
+
+<!-- ================================================================ 14 -->
+<section id="s14">
+<h2>14. الثعلب: Finite State Machine</h2>
+<h3>14.1 البناء</h3>
+<pre class="tree"><code>Thief (ThiefAI)
+├── Visual (ProceduralAnimator)
+│   ├── Model ← swiper glb (اتحوّل لـ Static Mesh)
+│   └── LootSack (مخفية، بتظهر لما يسرق)
+└── ProgressBar (Quad أسود + Quad أصفر)</code></pre>
+<p>موديل Swiper كان طالع مقلوب ومتلوي، لأن الهيكل العظمي بتاعه بايظ ومفيهوش أنيميشن. الحل اتعمل في <code>ConvertSkinnedToStatic</code>:</p>
+<pre><code>foreach (var smr in inst.GetComponentsInChildren&lt;SkinnedMeshRenderer&gt;(true))
+{
+    var mesh = smr.sharedMesh; var mats = smr.sharedMaterials;
+    Object.DestroyImmediate(smr);                                <span class="c">// شيل الـ Renderer اللي بيستخدم العضم</span>
+    go.AddComponent&lt;MeshFilter&gt;().sharedMesh = mesh;             <span class="c">// Mesh عادي</span>
+    go.AddComponent&lt;MeshRenderer&gt;().sharedMaterials = mats;
+}</code></pre>
+
+<h3>14.2 مخطط الحالات</h3>
+<pre class="tree"><code>Hidden ──(الليل)──▶ ApproachGate ──(البوابة مقفولة)──▶ BreakingGate (5 ثواني)
+                         │ (مفتوحة)                          │
+                         ▼                                   ▼
+                     EnterFarm ◀─────────────────────────────┘
+                         ▼
+                     SeekTarget (أقرب محصول مستوي أو بيضة)
+                         ▼
+                     Stealing (3 ثواني + Progress Bar)
+                         ▼
+                     FleeWithLoot ──▶ يهرب ← Stolen +1 ← Hidden
+
+أي حالة ──(صرخة F)──▶ Fleeing (مقفولة) ──▶ Hidden</code></pre>
+
+<h3>14.3 الكود</h3>
+<pre><code>public enum ThiefState { Hidden, ApproachGate, BreakingGate, EnterFarm, SeekTarget, Stealing, FleeWithLoot, Fleeing }
+
+void Start() {
+    DayNightCycle.Instance.OnNightStarted += HandleNight;   <span class="c">// اشترك في الحدث</span>
+    DayNightCycle.Instance.OnDayStarted   += HandleDay;
+}
+void OnDestroy() { DayNightCycle.Instance.OnNightStarted -= HandleNight; ... }  <span class="c">// الغي الاشتراك</span>
+
+void Update()
+{
+    float speed = baseSpeed * LevelManager.Instance.ThiefSpeedMultiplier;
+    switch (State)                                     <span class="c">// قلب الـ FSM</span>
+    {
+        case ThiefState.ApproachGate: UpdateApproach(speed); break;
+        case ThiefState.BreakingGate: UpdateBreaking(dt); break;
+        case ThiefState.EnterFarm:    UpdateEnter(speed); break;
+        case ThiefState.SeekTarget:   UpdateSeek(speed, dt); break;
+        case ThiefState.Stealing:     UpdateStealing(dt); break;
+        case ThiefState.FleeWithLoot: UpdateExit(...); break;
+        case ThiefState.Fleeing:      UpdateFleeing(speed * 1.8f, dt); break;
+    }
+    if (State != ThiefState.Fleeing &amp;&amp; State != ThiefState.BreakingGate) UpdateCombat();  <span class="c">// يضرب بس وهو بيغير</span>
+}
+private void ChangeState(ThiefState s) { State = s; stateTimer = 0f; exitStage = 0; }</code></pre>
+
+<h4>تدوير الهدف</h4>
+<pre><code>foreach (var c in CropPlot.All)
+    if (c.State == CropState.ReadyToHarvest &amp;&amp; !c.ReservedByThief &amp;&amp; أقرب) bestCrop = c;
+foreach (var e in EggPickup.All)
+    if (!e.ReservedByThief &amp;&amp; Area.IsInside(e.transform.position) &amp;&amp; أقرب) bestEgg = e;
+targetCrop.ReservedByThief = true;   <span class="c">// احجزه</span></code></pre>
+<p>المقارنة بـ <code>sqrMagnitude</code> (مربع المسافة)، علشان نوفر حساب الجذر التربيعي.</p>
+
+<h4>كسر البوابة والسرقة</h4>
+<pre><code><span class="c">// BreakingGate</span>
+stateTimer += dt;
+if (Mathf.Repeat(stateTimer, 0.6f) &lt; dt) { procAnim.Lunge(); AudioFX.Instance.Play(AudioFX.Sfx.Bang); }
+if (stateTimer &gt;= gateBreakTime) { Gate.SetOpen(true); ChangeState(ThiefState.EnterFarm); }
+
+<span class="c">// Stealing</span>
+if (stateTimer &lt; stealTime) return;
+targetCrop.TakeCrop(); carrying = true; lootVisual.SetActive(true);
+ChangeState(ThiefState.FleeWithLoot);</code></pre>
+
+<h4>الهروب المقفول (بعد الصرخة)</h4>
+<pre><code>public bool CanBeShouted =&gt; IsActive &amp;&amp; State != ThiefState.Fleeing;
+
+private void BeginFlee(bool countsAsChase)
+{
+    ReleaseTargets();                         <span class="c">// فك الحجز</span>
+    Gate.BeingForced = false;                 <span class="c">// وقّف كسر البوابة</span>
+    if (carrying) Instantiate(droppedCropPrefab or droppedEggPrefab, ...);  <span class="c">// يوقّع المسروق</span>
+    if (countsAsChase &amp;&amp; !chasedThisRaid) {   <span class="c">// تتحسب مرة واحدة في الغارة</span>
+        chasedThisRaid = true;
+        LevelManager.Instance.RegisterChase();
+    }
+    ChangeState(ThiefState.Fleeing);
+}
+
+private void UpdateFleeing(float speed, float dt)
+{
+    stateTimer += dt;
+    if (stateTimer &gt;= fleeSafetyTimeout) { Despawn(); return; }   <span class="c">// أمان: بعد 6 ثواني يختفي مهما حصل</span>
+    if (exitStage == 0) { if (MoveTo(gateInside)) exitStage = 1; return; }
+    if (exitStage == 1) {
+        if (!Gate.IsOpen) Gate.SetOpen(true);                      <span class="c">// يفتح البوابة بدل ما يعلق</span>
+        if (MoveTo(gateOutside)) exitStage = 2; return;
+    }
+    if (MoveTo(نقطة_برة_بـ9_متر)) Despawn();
+}</code></pre>
+
+<h4>الحركة من غير NavMesh</h4>
+<pre><code>private bool MoveTo(Vector3 dest, float speed, float stopDistance = 0.25f)
+{
+    Vector3 to = dest - transform.position; to.y = 0f;
+    if (to.magnitude &lt;= stopDistance) return true;          <span class="c">// وصل</span>
+    FaceTowards(dest);
+    transform.position += to.normalized * Mathf.Min(speed*Time.deltaTime, to.magnitude);
+    return false;
+}</code></pre>
+<p><b>شريط التقدم</b> بيبص للكاميرا على طول (Billboard): <code>progressBarRoot.rotation = Camera.main.transform.rotation;</code></p>
+</section>
+
+<!-- ================================================================ 15 -->
+<section id="s15">
+<h2>15. الأنيميشن والموديلات</h2>
+<h3>15.1 تظبيط حجم أي موديل: InstantiateNormalized</h3>
+<pre><code>TryGetBounds(holder, out var b);                  <span class="c">// 1. قيس الصندوق المحيط بالموديل</span>
+float s = targetHeight / b.size.y;                <span class="c">// 2. النسبة = الطول المطلوب ÷ الطول الحقيقي</span>
+holder.transform.localScale = Vector3.one * s;
+TryGetBounds(holder, out b);                      <span class="c">// 3. قيس تاني</span>
+Vector3 offset = new Vector3(parent.x - b.center.x, parent.y - b.min.y, parent.z - b.center.z);
+holder.transform.position += offset;              <span class="c">// في النص، ورجله على الأرض</span></code></pre>
+<p>الـ Bounds بتاعة <code>SkinnedMeshRenderer</code> بتبقى أكبر من الحقيقة، فالبقرة كانت بتطلع صغيرة. الحل اتعمل في <code>TryGetBounds</code>:</p>
+<pre><code>if (r is SkinnedMeshRenderer smr) {
+    var baked = new Mesh();
+    smr.BakeMesh(baked, true);                    <span class="c">// "صوّر" الموديل كـ Mesh عادي</span>
+    foreach (var v in baked.vertices) b.Encapsulate(m.MultiplyPoint3x4(v));   <span class="c">// من النقط الحقيقية</span>
+}</code></pre>
+
+<h3>15.2 Animator Controller بالكود</h3>
+<pre><code>var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+ctrl.AddParameter("IsMoving", AnimatorControllerParameterType.Bool);
+ctrl.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
+var sm = ctrl.layers[0].stateMachine;
+var sIdle = sm.AddState("Idle"); sIdle.motion = idle;
+var sMove = sm.AddState("Move"); sMove.motion = move;
+var t1 = sIdle.AddTransition(sMove); t1.hasExitTime = false; t1.duration = 0.15f;
+t1.AddCondition(AnimatorConditionMode.If, 0, "IsMoving");      <span class="c">// Idle → Move</span>
+var t2 = sMove.AddTransition(sIdle); t2.AddCondition(AnimatorConditionMode.IfNot, 0, "IsMoving");
+var ta = sm.AddAnyStateTransition(sInt); ta.AddCondition(AnimatorConditionMode.If, 0, "Interact");</code></pre>
+<ul>
+<li><b>LoopCopy:</b> الكليبات اللي جوه الموديل Read-only، فبعمل منها نسخة وأشغّل <code>loopTime = true</code> وأحفظها <code>.anim</code>.</li>
+<li><b>Pick:</b> بيختار الكليب بالاسم. بيدوّر الأول على اسم بيبدأ بالكلمة (<code>idle01</code>)، ومعاه قايمة كلمات يتجنبها (<code>attack</code>، <code>_to</code>، <code>death</code>...).</li>
+</ul>
+
+<h3>15.3 ProceduralAnimator.cs: أنيميشن بالمعادلات</h3>
+<p>بيتحط على عنصر <code>Visual</code> (ابن الـ Root)، علشان مايتعارضش مع حركة الجسم الأساسي.</p>
+<pre><code>pos.y += Mathf.Abs(Mathf.Sin(walkPhase)) * bobHeight * moveAmount;                 <span class="c">// طلوع ونزول وهو ماشي</span>
+float breath = 1f + Mathf.Sin(Time.time*2.2f) * idleBreath * (1f - moveAmount);    <span class="c">// تنفّس</span>
+scale = new Vector3(scale.x*(1+0.12f*crouch), scale.y*(1-0.3f*crouch), ...);       <span class="c">// انحناء وهو بيسرق</span>
+scale *= 1f + Mathf.Sin(pulseT*Mathf.PI) * pulseStrength;                          <span class="c">// نبضة</span>
+pos += Vector3.forward * (0.6f * Mathf.Sin(lungeT*Mathf.PI));                      <span class="c">// اندفاعة</span>
+
+<span class="c">// وميض بالألوان من غير نسخ الخامة:</span>
+r.GetPropertyBlock(mpb, matIndex);
+mpb.SetColor(prop, Color.Lerp(baseColor, flashColor, k));
+r.SetPropertyBlock(mpb, matIndex);</code></pre>
+<div class="note"><b>ليه MaterialPropertyBlock؟</b> <code>renderer.material.color</code> بيعمل نسخة جديدة من الخامة لكل Object، وده بيستهلك ذاكرة. الـ PropertyBlock بيغيّر اللون من غير نسخ.</div>
+</section>
+
+<!-- ================================================================ 16 -->
+<section id="s16">
+<h2>16. الكاميرا والإضاءة والـ Post Processing</h2>
+<pre><code><span class="c">// CameraFollow.cs</span>
+void LateUpdate()
+{
+    float dt = Time.unscaledDeltaTime;                               <span class="c">// بتشتغل في الـ Pause</span>
+    Vector3 desired = target.position + offset;                      <span class="c">// (0, 13, -10)</span>
+    transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, smoothTime, Mathf.Infinity, dt);
+    Quaternion look = Quaternion.LookRotation(target.position + Vector3.up - transform.position);
+    transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-10f * dt));
+}
+
+<span class="c">// الإضاءة</span>
+sun.type = LightType.Directional; sun.shadows = LightShadows.Soft;
+moon.intensity = 0f;                     <span class="c">// DayNightCycle بيولعه بالليل</span>
+
+<span class="c">// Post Processing</span>
+var profile = ScriptableObject.CreateInstance&lt;VolumeProfile&gt;();
+profile.Add&lt;Bloom&gt;(true).intensity.Override(0.7f);                       <span class="c">// توهج</span>
+profile.Add&lt;Vignette&gt;(true).intensity.Override(0.22f);                   <span class="c">// أطراف الشاشة أغمق</span>
+profile.Add&lt;Tonemapping&gt;(true).mode.Override(TonemappingMode.Neutral);
+profile.Add&lt;ColorAdjustments&gt;(true).saturation.Override(12f);            <span class="c">// ألوان أزهى</span>
+var v = go.AddComponent&lt;Volume&gt;(); v.isGlobal = true; v.sharedProfile = profile;
+camData.renderPostProcessing = true;
+camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;   <span class="c">// FXAA</span></code></pre>
+</section>
+
+<!-- ================================================================ 17 -->
+<section id="s17">
+<h2>17. الواجهة UI والعربي</h2>
+<h3>17.1 الأساسيات</h3>
+<pre><code><span class="c">// Canvas</span>
+c.renderMode = RenderMode.ScreenSpaceOverlay;
+s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;   <span class="c">// تتظبط على أي شاشة</span>
+s.referenceResolution = new Vector2(1920f, 1080f);
+s.matchWidthOrHeight = 0.5f;
+
+<span class="c">// RectTransform</span>
+rt.anchorMin = rt.anchorMax = anchor;   <span class="c">// متعلّق فين: (0,1) = فوق شمال</span>
+rt.pivot = pivot; rt.anchoredPosition = pos; rt.sizeDelta = size;
+
+<span class="c">// الزرار</span>
+var btn = rt.gameObject.AddComponent&lt;Button&gt;();
+UnityEventTools.AddPersistentListener(btn.onClick, action);   <span class="c">// ربط بيتحفظ جوه المشهد</span>
+
+<span class="c">// EventSystem</span>
+#if ENABLE_INPUT_SYSTEM
+    es.AddComponent&lt;InputSystemUIInputModule&gt;();
+#else
+    es.AddComponent&lt;StandaloneInputModule&gt;();
+#endif</code></pre>
+<div class="q"><b>ليه AddPersistentListener ومش AddListener؟</b> <code>AddListener</code> بيتمسح أول ما تقفل المشهد. أما <code>AddPersistentListener</code> فبيتحفظ في ملف المشهد، زي الربط بالإيد في الـ Inspector.</div>
+
+<h3>17.2 MainMenu</h3>
+<ul>
+<li>الخلفية كلها Images: سما، وشمس، و4 سحابات (كل واحدة 3 دواير)، و3 تلال، وحظيرة، وسور.</li>
+<li>صورة الدايرة اتولّدت بالكود بكسل بكسل: <code>tex.SetPixel(x, y, new Color(1,1,1, Mathf.Clamp01(r - d)))</code> واتحفظت <code>Circle.png</code>.</li>
+<li>عنوان "HAPPY FARM"، و3 زراير (PLAY و HOW TO PLAY و QUIT)، ولوحة How to Play.</li>
+</ul>
+<pre><code>public void Play() { SceneManager.LoadScene("GameScene"); }
+public void Quit() {
+#if UNITY_EDITOR
+    UnityEditor.EditorApplication.isPlaying = false;
+#else
+    Application.Quit();
+#endif
+}</code></pre>
+
+<h3>17.3 HUD</h3>
+<pre><code>void Update()   <span class="c">// Polling: كل فريم يقرا الحالة ويحدّث الشاشة</span>
+{
+    hpText.text = "HP  " + p.HP + " / " + p.maxHP;
+    hpFill.anchorMax = new Vector2(Mathf.Lerp(current, pct, ...), 1f);    <span class="c">// الشريط بينزل بنعومة</span>
+    hpFillImage.color = Color.Lerp(red, green, pct);
+    questText.text = lm.BuildChecklist();
+    string prompt = p.CurrentInteractable?.GetPrompt(p);                   <span class="c">// الـ Interface</span>
+    promptPanel.SetActive(!string.IsNullOrEmpty(prompt));
+    shoutPromptPanel.SetActive(p.CanShoutAtFox);
+    toolText.text = "Tool: " + FarmTool.DisplayName(p.CurrentTool) + "   [G] return";
+}
+<span class="c">// بانر الصرخة: 3 ثواني، يكبر فجأة ويتهز</span>
+shoutBannerRoot.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t*30f) * 3f * (1-t));</code></pre>
+
+<h3>17.4 ArabicText.cs: العربي في Text العادي</h3>
+<p><b>المشكلة:</b> <code>UI.Text</code> بيعرض العربي حروف منفصلة ومن الشمال لليمين.</p>
+<ol>
+<li><b>Shaping:</b> كل حرف عربي ليه 4 أشكال في Unicode (منفصل، وأول، ووسط، وآخر)، والسكريبت بيختار الشكل الصح حسب الحرف اللي قبله واللي بعده.</li>
+<li><b>Lam-Alef:</b> "لا" بتتحول لحرف واحد (ﻻ).</li>
+<li><b>العكس:</b> ترتيب الحروف بيتعكس علشان الكلمة تتقري من اليمين.</li>
+<li>علامة التعجب بتتحط في الناحية الشمال.</li>
+</ol>
+<pre><code>{'س', ('ﺱ', 4)}   <span class="c">// 4 = بيتوصل من الناحيتين</span>
+{'ر', ('ﺭ', 2)}   <span class="c">// 2 = بيتوصل باللي قبله بس</span></code></pre>
+</section>
+
+<!-- ================================================================ 18 -->
+<section id="s18">
+<h2>18. الاختبار</h2>
+<ol>
+<li><b>Batch Mode:</b> تشغيل Unity من سطر الأوامر لبناء المشروع ومراجعة الأخطاء في الـ Log.</li>
+<li><b>Screenshots:</b> سكريبت بيصوّر المشاهد صور PNG (بـ RenderTexture)، ومنها اكتشفت إن الثعلب مقلوب.</li>
+<li><b>Smoke Test أوتوماتيك</b> (<code>HappyFarmSmokeTest.cs</code>):
+<ul>
+<li><code>[InitializeOnLoad]</code> بيخليه يشتغل لوحده، وبيستخدم <code>EditorApplication.update</code> علشان ينفذ خطوة كل فريم.</li>
+<li><code>SessionState</code> بيحفظ إن الاختبار شغال، لأن Unity بيعيد تحميل الكود لما يدخل Play.</li>
+<li>بيجرب: يمسك الأدوات، ويزرع، ويسقي ويقيس إن النمو بقى ضعف، ويحصد، ويحلب، ويلم البيض، ويقفل البوابة، ويقلب لليل، ويستنى الثعلب يكسر البوابة، ويصرخ من 16م (لازم مايحصلش حاجة) ومن 8م (لازم الثعلب يهرب)، ويتأكد إن الثعلب اختفى في أقل من 6.2 ثانية، وكمان المستويات والـ Pause والفوز.</li>
+<li><b>النتيجة: 71 PASS</b>، ومكتوبة في <code>Logs/SmokeTest.txt</code>.</li>
+</ul></li>
+<li><b>تجربة بالإيد:</b> لعب بالكيبورد. لقيت 3 مشاكل وصلحتها: البقر صغير، والثعلب بيضرب من ورا البوابة المقفولة، وضغطة F من بعيد كانت بتمنع اللي بعدها.</li>
+</ol>
+</section>
+
+<!-- ================================================================ 19 -->
+<section id="s19">
+<h2>19. عمل ملف الـ EXE</h2>
+<p>سكريبت <code>HappyFarmWindowsBuild.cs</code> بيضيف <b>Tools → Happy Farm → Build Windows EXE</b>:</p>
+<pre><code>var scenes = EditorBuildSettings.scenes.Where(s =&gt; s.enabled).Select(s =&gt; s.path).ToArray();  <span class="c">// MainMenu + GameScene</span>
+var options = new BuildPlayerOptions
+{
+    scenes = scenes,
+    locationPathName = "D:/happyfarm/Build/Windows/HappyFarm.exe",
+    target = BuildTarget.StandaloneWindows64,      <span class="c">// ويندوز 64-bit</span>
+    targetGroup = BuildTargetGroup.Standalone,
+    options = BuildOptions.None,
+};
+BuildReport report = BuildPipeline.BuildPlayer(options);
+Debug.Log("Windows build " + report.summary.result);</code></pre>
+<p>اتشغل من سطر الأوامر كده:</p>
+<pre><code>Unity.exe -batchmode -quit -projectPath "D:\happyfarm\Project" -buildTarget Win64 -executeMethod HappyFarm.EditorTools.HappyFarmWindowsBuild.BuildFromCommandLine</code></pre>
+<table>
+<tr><th>الملف في Build/Windows</th><th>وظيفته</th></tr>
+<tr><td><code>HappyFarm.exe</code></td><td>ملف التشغيل</td></tr>
+<tr><td><code>HappyFarm_Data/</code></td><td>المشاهد والموديلات والكود المترجم والأصوات</td></tr>
+<tr><td><code>UnityPlayer.dll</code></td><td>محرك Unity نفسه</td></tr>
+<tr><td><code>MonoBleedingEdge/</code></td><td>الـ Runtime اللي بيشغّل كود C#</td></tr>
+<tr><td><code>D3D12/</code>، <code>DirectML.dll</code>، <code>dstorage*.dll</code></td><td>الرسوميات والتحميل</td></tr>
+<tr><td><code>..._BackUpThisFolder_ButDontShipItWithYourGame</code></td><td>ملفات Debug، ومش لازم تتبعت مع اللعبة</td></tr>
+</table>
+<div class="note">الـ EXE <b>مايشتغلش لوحده</b>. لو هتبعت اللعبة، اضغط فولدر <code>Windows</code> كله ZIP (من غير فولدر الـ BackUp). الحجم حوالي 145 MB، والبيلد خلص بـ 0 أخطاء.</div>
+</section>
+
+<!-- ================================================================ 20 -->
+<section id="s20">
+<h2>20. مشاكل قابلتني وحلها</h2>
+<table>
+<tr><th>المشكلة</th><th>السبب</th><th>الحل</th></tr>
+<tr><td>تعارض أسماء مع سكريبتات قديمة (CameraFollow...)</td><td>نفس اسم الكلاس</td><td>كل الكود الجديد جوه <code>namespace HappyFarm</code></td></tr>
+<tr><td>دالة <code>Rect</code> بتتعارض مع <code>UnityEngine.Rect</code></td><td>نفس الاسم</td><td>غيّرت الاسم لـ <code>UIRect</code> و <code>FullScreenPanel</code></td></tr>
+<tr><td>اللاعب بيعمل أنيميشن غلط وهو واقف</td><td>اتختار <code>Attack1_ToIdle</code></td><td><code>Pick</code> بيدوّر على الاسم اللي بيبدأ بالكلمة، ومعاه قايمة كلمات يتجنبها</td></tr>
+<tr><td>الثعلب مقلوب ومتلوي</td><td>الـ Skeleton بايظ</td><td>تحويل لـ Static Mesh</td></tr>
+<tr><td>البقر صغير</td><td>Bounds الـ Skinned Mesh أكبر من الحقيقة</td><td><code>BakeMesh</code> والقياس من النقط الحقيقية</td></tr>
+<tr><td>الثعلب بيضرب من ورا البوابة</td><td>الهجوم شغال وهو بيكسر</td><td>مفيش هجوم في حالة BreakingGate</td></tr>
+<tr><td>Error <code>CS0619</code> على <code>preloadAudioData</code></td><td>اتلغت في Unity 6</td><td>استخدمت <code>AudioImporterSampleSettings.preloadAudioData</code></td></tr>
+<tr><td>F من بعيد بتمنع الصرخة اللي بعدها</td><td>الـ Cooldown كان بيشتغل قبل شرط المسافة</td><td>الـ Cooldown بقى بيتحسب بعد ما الصرخة تنجح بس</td></tr>
+<tr><td>الأدوات مش باينة للكاميرا</td><td>سقف الحامل مغطيها</td><td>شلت السقف وكبّرت الأدوات</td></tr>
+<tr><td>الخامات بينك</td><td>Shader مش URP</td><td>كل الخامات بقت <code>Universal Render Pipeline/Lit</code></td></tr>
+</table>
+</section>
+
+<!-- ================================================================ 21 -->
+<section id="s21">
+<h2>21. الـ Design Patterns المستخدمة</h2>
+<table>
+<tr><th>Pattern</th><th>فين</th><th>الفايدة</th></tr>
+<tr><td><b>Singleton</b></td><td><code>GameManager.Instance</code>، <code>HUDController.Instance</code>، <code>ThiefAI.Instance</code>...</td><td>وصول سريع من غير <code>FindObjectOfType</code></td></tr>
+<tr><td><b>Finite State Machine</b></td><td>ThiefAI (8 حالات)، و CropPlot (3)، و GameManager (4)</td><td>سلوك منظم وسهل تضيف عليه</td></tr>
+<tr><td><b>Interface / Polymorphism</b></td><td><code>IInteractable</code> (5 كلاسات)</td><td>اللاعب يتعامل مع أي عنصر بنفس الطريقة</td></tr>
+<tr><td><b>Observer (Events)</b></td><td><code>OnNightStarted</code> و <code>OnDayStarted</code> و <code>OnLevelUp</code></td><td>فصل الأنظمة عن بعض (Decoupling)</td></tr>
+<tr><td><b>Registry</b></td><td><code>InteractableRegistry</code>، و <code>CropPlot.All</code>، و <code>EggPickup.All</code></td><td>قوايم جاهزة بدل البحث في المشهد</td></tr>
+<tr><td><b>Abstraction Layer</b></td><td><code>GameInput</code></td><td>نظام الإدخال مخفي عن باقي الكود</td></tr>
+<tr><td><b>Prefab / Prototype</b></td><td>البيض والفراخ والأحواض</td><td>نسخ كتير من قالب واحد</td></tr>
+<tr><td><b>Waypoints</b></td><td>FarmArea و ThiefRoute</td><td>حركة من غير NavMesh</td></tr>
+<tr><td><b>Procedural Generation</b></td><td>الأصوات، والدايرة، والأنيميشن، والأشكال</td><td>من غير ملفات من برة</td></tr>
+<tr><td><b>Fallback</b></td><td>لو الموديل مش موجود، يتعمل بديل من Primitives</td><td>البيلد مايفشلش لو ملف ناقص</td></tr>
+</table>
+</section>
+
+<!-- ================================================================ 22 -->
+<section id="s22">
+<h2>22. أسئلة المناقشة المتوقعة</h2>
+<table>
+<tr><th>السؤال</th><th>الإجابة</th></tr>
+<tr><td>عملت المشروع إزاي؟</td><td>كتبت سكريبتات اللعبة الأول، كل سكريبت مسؤول عن حاجة واحدة. وبعدين كتبت Editor Script بيبني المشاهد والـ Prefabs بالكود، واستخدمت الموديلات الموجودة وظبطت أحجامها أوتوماتيك. وفي الآخر كتبت اختبار أوتوماتيك بيتأكد من 71 حاجة، وعملت Build لويندوز.</td></tr>
+<tr><td>ليه FSM للثعلب؟</td><td>كل سلوك في حالة لوحده، والتنقل بين الحالات واضح، وسهل أضيف حالة جديدة زي Fleeing.</td></tr>
+<tr><td>ليه مفيش NavMesh؟</td><td>المزرعة مستطيل بسيط ومسار الثعلب ثابت (من البوابة)، فالـ Waypoints أبسط ومش محتاجة Baking.</td></tr>
+<tr><td>اللاعب بيعرف يتفاعل مع إيه إزاي؟</td><td>Interface <code>IInteractable</code> + Registry، وبيدوّر على أقرب عنصر في نص قطر 2.4 متر، وبيفضّل العنصر اللي ينفع يتعمل له حاجة.</td></tr>
+<tr><td>ليه Singleton؟</td><td>علشان أي سكريبت يوصل للـ GameManager أو الـ HUD بسرعة، من غير <code>FindObjectOfType</code> اللي بطيئة واتلغت.</td></tr>
+<tr><td>ليه CharacterController؟</td><td>حركة مضبوطة، وبيقف عند الحيطان من غير فيزيا بتزق اللاعب.</td></tr>
+<tr><td>الـ Pause شغال إزاي؟</td><td><code>Time.timeScale = 0</code>، والـ UI والكاميرا بيستخدموا <code>unscaledDeltaTime</code>.</td></tr>
+<tr><td>إزاي الأدوات بتتمسك؟</td><td><code>SetParent</code> لـ <code>ToolHoldPoint</code> في إيد اللاعب، ولما ترجع بتتنقل لمكانها في الحامل.</td></tr>
+<tr><td>إزاي السقي بيسرّع النمو؟</td><td><code>if (Watered) mult *= 2</code> في معادلة الـ Progress.</td></tr>
+<tr><td>إزاي الصرخة بتشتغل؟</td><td>بتحسب المسافة الأفقية، ولو 12م أو أقل بتشغّل AudioSource 2D وتظهر البانر، وبتنادي <code>ShoutedAt</code> اللي بتدخّل الثعلب حالة Fleeing المقفولة.</td></tr>
+<tr><td>إيه اللي يضمن إن الثعلب مايعلقش؟</td><td>حالة Fleeing مقفولة، والثعلب بيفتح البوابة لو مقفولة، وفيه مؤقت أمان 6 ثواني بيخفيه في كل الأحوال.</td></tr>
+<tr><td>ليه الخامات مش بينك؟</td><td>كلها URP Lit، لأن المشروع URP.</td></tr>
+<tr><td>العربي ظاهر صح إزاي؟</td><td><code>ArabicText.Fix</code> بيحوّل الحروف لأشكالها المتصلة، ويعمل لام ألف، ويعكس الاتجاه.</td></tr>
+<tr><td>إيه الفرق بين <code>Instantiate</code> و <code>PrefabUtility.InstantiatePrefab</code>؟</td><td>الأولى بتعمل نسخة وقت اللعب، والتانية في المحرر وبتفضل متربطة بالـ Prefab.</td></tr>
+<tr><td>إيه فايدة فولدر Editor؟</td><td>الكود اللي جواه مش بيدخل اللعبة، وبيستخدم <code>UnityEditor</code> اللي مش موجود في الـ EXE.</td></tr>
+<tr><td>Update و LateUpdate بيفرقوا في إيه؟</td><td>LateUpdate بيشتغل بعد كل الـ Updates والأنيميشن. علشان كده الكاميرا وأنيميشن الأداة بيستخدموه.</td></tr>
+</table>
+<div class="q"><b>نصيحة:</b> لو طلبوا تفتح كود، ابدأ بـ <code>ThiefAI.cs</code> (الـ FSM)، وبعده <code>IInteractable.cs</code> (الـ Interface)، وبعده <code>CropPlot.cs</code> (الأدوات والنمو).</div>
+</section>
+
+</main>
+<footer>Happy Farm – Unity 6000.6.3f1 (URP) – Windows 64-bit Build</footer>
+</body>
+</html>
