@@ -1,0 +1,2 @@
+# Keep the demo out of LFS so it always shows in the README
+*.gif -filter -diff -merge -text

@@ -9,6 +9,10 @@ A 3D farming and defense game built in **Unity 6 (URP)**. Tend your farm by day 
 
 ---
 
+![Planting, watering and harvesting a crop, then scaring the fox away at night](docs/demo.gif)
+
+*Recorded from the game. A script pressed the keys, and the crops were set to grow faster.*
+
 ## 📸 Screenshots
 
 | Main Menu | Farm Overview |
